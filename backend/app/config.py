@@ -15,6 +15,10 @@ class Settings(BaseSettings):
     supabase_secret_key: str = ""
     supabase_bucket: str = "tree-photos"
 
+    # Pl@ntNet: определение вида по фото. Без ключа работает запасная оценка по цвету.
+    plantnet_api_key: str = ""
+    plantnet_project: str = "all"
+
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
 
     @property

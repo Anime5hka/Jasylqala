@@ -1,3 +1,4 @@
+import logging
 from contextlib import asynccontextmanager
 from datetime import datetime, timezone
 from pathlib import Path
@@ -29,9 +30,12 @@ from app.schemas import (
 )
 from app.pilot import pilot_summary
 from app.seed import seed_demo_data
+from app.services import plantnet
 from app.services.ml_predictor import MODEL_VERSION, predict_top3_species
 from app.services.storage import save_upload, validate_and_read_image
 from app.species_data import SPECIES_CATALOG
+
+logger = logging.getLogger(__name__)
 
 
 CONDITION_LABELS = {"good": "хорошее", "fair": "среднее", "poor": "слабое"}
@@ -239,8 +243,26 @@ def create_app() -> FastAPI:
     ) -> PredictResponse:
         file_bytes = await file.read()
         validate_and_read_image(file_bytes, file.filename, app_settings.max_upload_size_mb)
+        if app_settings.plantnet_api_key:
+            try:
+                result = await plantnet.identify(
+                    file_bytes, app_settings.plantnet_api_key, app_settings.plantnet_project
+                )
+                return PredictResponse(
+                    predictions=result.predictions,
+                    model_version=plantnet.MODEL_VERSION,
+                    source="plantnet",
+                    top_other=result.top_other,
+                )
+            except plantnet.PlantNetUnavailable as exc:
+                logger.warning("Pl@ntNet недоступен, запасная оценка: %s", exc)
         predictions = predict_top3_species(file_bytes)
-        return PredictResponse(predictions=predictions, model_version=MODEL_VERSION)
+        return PredictResponse(predictions=predictions, model_version=MODEL_VERSION, source="heuristic")
+
+    @app.get("/api/predict-species/status")
+    def predict_status(app_settings: Settings = Depends(get_settings)) -> dict:
+        """Задан ли ключ Pl@ntNet (сам ключ не отдаётся)."""
+        return {"plantnet_configured": bool(app_settings.plantnet_api_key)}
 
     @app.post("/api/offline-sync", response_model=OfflineSyncResponse)
     def offline_sync(payload: OfflineSyncRequest, db: Session = Depends(get_db)) -> OfflineSyncResponse:

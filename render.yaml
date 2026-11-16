@@ -17,6 +17,8 @@ services:
         sync: false
       - key: SUPABASE_BUCKET
         value: tree-photos
+      - key: PLANTNET_API_KEY
+        sync: false
 
   - type: web
     name: jasylqala-web

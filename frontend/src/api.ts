@@ -155,13 +155,21 @@ export const updateCareTask = (
   }
 ) => request<CareTask>(`/api/tasks/${taskId}`, jsonInit("PATCH", payload));
 
-export async function predictSpeciesRemote(file: Blob): Promise<SpeciesPrediction[]> {
+export interface SpeciesPredictionResult {
+  predictions: SpeciesPrediction[];
+  /** plantnet — настоящее распознавание; heuristic — грубая оценка по цвету */
+  source: "plantnet" | "heuristic";
+  /** Лучший вариант Pl@ntNet, если такого вида нет в справочнике */
+  top_other?: string | null;
+}
+
+export async function predictSpeciesRemote(file: Blob): Promise<SpeciesPredictionResult> {
   const form = new FormData();
   form.append("file", file, "tree.jpg");
-  const data = await request<{ predictions: SpeciesPrediction[] }>(
+  const data = await request<SpeciesPredictionResult>(
     "/api/predict-species",
     { method: "POST", body: form },
     UPLOAD_TIMEOUT_MS
   );
-  return data.predictions;
+  return { ...data, source: data.source ?? "heuristic" };
 }

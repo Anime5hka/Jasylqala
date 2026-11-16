@@ -42,6 +42,7 @@ def client(temp_upload_dir: Path):
         supabase_url="",
         supabase_key="",
         supabase_secret_key="",
+        plantnet_api_key="",
     )
 
     orig_engine = app.database.engine

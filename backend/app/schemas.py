@@ -26,6 +26,10 @@ class SpeciesPrediction(BaseModel):
 class PredictResponse(BaseModel):
     predictions: list[SpeciesPrediction]
     model_version: str
+    # plantnet — настоящее распознавание; heuristic — грубая оценка по цвету, только подсказка
+    source: Literal["plantnet", "heuristic"] = "heuristic"
+    # Лучший вариант Pl@ntNet, если такого вида нет в справочнике
+    top_other: str | None = None
 
 
 class CareTaskCreate(BaseModel):

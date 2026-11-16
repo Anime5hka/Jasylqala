@@ -1,6 +1,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Camera, Check, MapPin, Sparkles, Trash2, X } from "lucide-react";
-import { apiUrl, createTree, isNetworkError, predictSpeciesRemote, uploadPhoto } from "../api";
+import {
+  apiUrl,
+  createTree,
+  isNetworkError,
+  predictSpeciesRemote,
+  uploadPhoto,
+  type SpeciesPredictionResult,
+} from "../api";
 import { addPendingTree } from "../offline/db";
 import { predictSpeciesOffline } from "../offline/predictor";
 import { compressImage } from "../utils/image";
@@ -10,6 +17,8 @@ import { LocationPicker } from "./LocationPicker";
 
 /** Достаточная точность GPS — дальше не ждём */
 const GPS_GOOD_ACCURACY_M = 8;
+/** Вид подставляется в форму сам, только если Pl@ntNet уверен хотя бы на столько */
+const AUTOFILL_MIN_PROBABILITY = 0.5;
 /** Хуже этого — предупреждаем: соседние деревья в аллее стоят в 3–5 м */
 const GPS_WARN_ACCURACY_M = 15;
 /** Сколько ждём уточнения от спутников */
@@ -51,6 +60,10 @@ export function AddTreeModal({
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [predictions, setPredictions] = useState<SpeciesPrediction[]>([]);
   const [predicting, setPredicting] = useState(false);
+  const [predictionInfo, setPredictionInfo] = useState<{
+    source: "plantnet" | "heuristic";
+    topOther: string | null;
+  } | null>(null);
   const [gpsStatus, setGpsStatus] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -180,18 +193,26 @@ export function AddTreeModal({
     setPreviewUrl(URL.createObjectURL(file));
 
     setPredicting(true);
+    setPredictionInfo(null);
     try {
-      let preds: SpeciesPrediction[] = [];
-      try {
-        preds = await predictSpeciesOffline(file);
-      } catch {
-        if (isOnline) {
-          preds = await predictSpeciesRemote(file);
+      // Онлайн — Pl@ntNet через сервер. Без сети или при сбое — грубая оценка по цвету,
+      // которую показываем только как подсказку и в поле «Вид» не подставляем.
+      let result: SpeciesPredictionResult | null = null;
+      if (isOnline) {
+        try {
+          result = await predictSpeciesRemote(file);
+        } catch {
+          result = null;
         }
       }
-      setPredictions(preds);
-      if (preds.length > 0) {
-        setSpecies(preds[0].species_name);
+      if (!result) {
+        result = { predictions: await predictSpeciesOffline(file), source: "heuristic" };
+      }
+      setPredictions(result.predictions);
+      setPredictionInfo({ source: result.source, topOther: result.top_other ?? null });
+      const top = result.predictions[0];
+      if (result.source === "plantnet" && top && top.probability >= AUTOFILL_MIN_PROBABILITY) {
+        setSpecies(top.species_name);
       }
     } catch {
       // Non-blocking: user can still pick species manually
@@ -207,6 +228,7 @@ export function AddTreeModal({
     setPhotoFile(null);
     setPreviewUrl(null);
     setPredictions([]);
+    setPredictionInfo(null);
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -395,7 +417,20 @@ export function AddTreeModal({
               }}
             >
               <Sparkles size={16} className="spin-slow" />
-              <span>Нейросеть распознаёт породу дерева...</span>
+              <span>Определяем вид дерева…</span>
+            </div>
+          )}
+
+          {!predicting && predictionInfo?.source === "plantnet" && predictions.length === 0 && (
+            <div className="predictions-box" data-testid="predictions-empty">
+              <div className="predictions-title">
+                <Sparkles size={16} /> Вид не распознан — выберите вручную
+              </div>
+              <small style={{ color: "var(--color-text-muted, #64748b)" }}>
+                {predictionInfo.topOther
+                  ? `Pl@ntNet считает, что это ${predictionInfo.topOther}, а такого вида нет в справочнике.`
+                  : "Сфотографируйте лист или ветку крупнее."}
+              </small>
             </div>
           )}
 
@@ -403,7 +438,10 @@ export function AddTreeModal({
           {predictions.length > 0 && (
             <div className="predictions-box" data-testid="predictions-box">
               <div className="predictions-title">
-                <Sparkles size={16} /> Результат нейросети (Топ-3 вида):
+                <Sparkles size={16} />{" "}
+                {predictionInfo?.source === "plantnet"
+                  ? "Pl@ntNet: вероятные виды"
+                  : "Предварительная оценка по цвету — без сети, проверьте вид сами"}
               </div>
               <div className="predictions-list">
                 {predictions.map((p) => {
