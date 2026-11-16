@@ -31,6 +31,8 @@ export const isNetworkError = (err: unknown): err is NetworkError => err instanc
 
 export const DEFAULT_TIMEOUT_MS = 15000;
 export const UPLOAD_TIMEOUT_MS = 45000;
+/** Распознавание: просыпание Render (до ~60 с) + ответ Pl@ntNet. Форму не блокирует. */
+export const PREDICT_TIMEOUT_MS = 75000;
 
 /** fetch с таймаутом; сетевые сбои, таймаут и 5xx превращаются в NetworkError. */
 export async function fetchWithTimeout(
@@ -169,7 +171,7 @@ export async function predictSpeciesRemote(file: Blob): Promise<SpeciesPredictio
   const data = await request<SpeciesPredictionResult>(
     "/api/predict-species",
     { method: "POST", body: form },
-    UPLOAD_TIMEOUT_MS
+    PREDICT_TIMEOUT_MS
   );
   return { ...data, source: data.source ?? "heuristic" };
 }

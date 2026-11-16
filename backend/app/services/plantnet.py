@@ -8,6 +8,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import io
 import logging
 from dataclasses import dataclass
@@ -19,10 +20,15 @@ from app.schemas import SpeciesPrediction
 from app.species_data import SPECIES_CATALOG, SpeciesInfo
 
 logger = logging.getLogger(__name__)
+# Pl@ntNet принимает ключ только в адресе (?api-key=), а httpx на уровне INFO пишет адрес
+# каждого запроса в лог. Глушим, чтобы ключ не попал в логи Render.
+logging.getLogger("httpx").setLevel(logging.WARNING)
+logging.getLogger("httpcore").setLevel(logging.WARNING)
 
 PLANTNET_URL = "https://my-api.plantnet.org/v2/identify/{project}"
 MODEL_VERSION = "plantnet-v2"
-REQUEST_TIMEOUT_S = 20.0
+# Короче таймаута фронтенда даже с учётом просыпания Render
+REQUEST_TIMEOUT_S = 12.0
 MAX_SIDE_PX = 1600
 
 _BY_GENUS: dict[str, SpeciesInfo] = {
@@ -102,14 +108,19 @@ async def identify(
     project: str = "all",
     transport: httpx.AsyncBaseTransport | None = None,
 ) -> PlantNetResult:
-    jpeg = prepare_image(image_bytes)
+    try:
+        # Pillow грузит процессор — уводим из event loop, чтобы не тормозить другие запросы
+        jpeg = await asyncio.to_thread(prepare_image, image_bytes)
+    except Exception as exc:  # битое/обрезанное фото, странный EXIF, слишком большое
+        raise PlantNetUnavailable(f"не удалось подготовить фото: {type(exc).__name__}") from exc
+
     url = PLANTNET_URL.format(project=project)
     params = {"api-key": api_key, "include-related-images": "false"}
 
     async with httpx.AsyncClient(timeout=REQUEST_TIMEOUT_S, transport=transport) as client:
         resp = None
         # organs=auto: Pl@ntNet сам определяет, лист это, кора или дерево целиком.
-        # Если сервер его не примет, повторяем с "leaf".
+        # Повтор с "leaf" — только если сервер отверг именно параметр organs.
         for organ in ("auto", "leaf"):
             try:
                 resp = await client.post(
@@ -120,7 +131,7 @@ async def identify(
                 )
             except httpx.HTTPError as exc:
                 raise PlantNetUnavailable(f"нет связи: {type(exc).__name__}") from exc
-            if resp.status_code != 400:
+            if not (resp.status_code == 400 and "organ" in resp.text.lower()):
                 break
 
     assert resp is not None

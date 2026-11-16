@@ -19,6 +19,14 @@ import { LocationPicker } from "./LocationPicker";
 const GPS_GOOD_ACCURACY_M = 8;
 /** Вид подставляется в форму сам, только если Pl@ntNet уверен хотя бы на столько */
 const AUTOFILL_MIN_PROBABILITY = 0.5;
+
+/** Почему показана оценка по цвету вместо Pl@ntNet */
+type FallbackReason = "offline" | "server" | "service";
+const FALLBACK_LABEL: Record<FallbackReason, string> = {
+  offline: "нет сети",
+  server: "сервер не ответил",
+  service: "Pl@ntNet сейчас недоступен",
+};
 /** Хуже этого — предупреждаем: соседние деревья в аллее стоят в 3–5 м */
 const GPS_WARN_ACCURACY_M = 15;
 /** Сколько ждём уточнения от спутников */
@@ -63,7 +71,10 @@ export function AddTreeModal({
   const [predictionInfo, setPredictionInfo] = useState<{
     source: "plantnet" | "heuristic";
     topOther: string | null;
+    fallbackReason: FallbackReason;
   } | null>(null);
+  const photoSeqRef = useRef(0);
+  const speciesTouchedRef = useRef(false);
   const [gpsStatus, setGpsStatus] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -184,51 +195,77 @@ export function AddTreeModal({
     if (previewUrl) {
       URL.revokeObjectURL(previewUrl);
     }
+    // Каждое новое фото (или удаление) делает старые ответы неактуальными
+    const seq = ++photoSeqRef.current;
+    speciesTouchedRef.current = false;
     setPhotoFile(file);
     setPredictions([]);
+    setPredictionInfo(null);
     if (!file) {
       setPreviewUrl(null);
+      setPredicting(false);
       return;
     }
     setPreviewUrl(URL.createObjectURL(file));
 
     setPredicting(true);
-    setPredictionInfo(null);
     try {
       // Онлайн — Pl@ntNet через сервер. Без сети или при сбое — грубая оценка по цвету,
       // которую показываем только как подсказку и в поле «Вид» не подставляем.
       let result: SpeciesPredictionResult | null = null;
+      let fallbackReason: FallbackReason = "offline";
       if (isOnline) {
         try {
-          result = await predictSpeciesRemote(file);
+          // Сжимаем до отправки: в поле мобильный интернет слабый
+          result = await predictSpeciesRemote(await compressImage(file));
+          fallbackReason = "service";
         } catch {
           result = null;
+          fallbackReason = "server";
         }
       }
       if (!result) {
         result = { predictions: await predictSpeciesOffline(file), source: "heuristic" };
       }
+      if (seq !== photoSeqRef.current) return; // пришёл ответ для старого фото
       setPredictions(result.predictions);
-      setPredictionInfo({ source: result.source, topOther: result.top_other ?? null });
+      setPredictionInfo({
+        source: result.source,
+        topOther: result.top_other ?? null,
+        fallbackReason,
+      });
       const top = result.predictions[0];
-      if (result.source === "plantnet" && top && top.probability >= AUTOFILL_MIN_PROBABILITY) {
+      if (
+        result.source === "plantnet" &&
+        top &&
+        top.probability >= AUTOFILL_MIN_PROBABILITY &&
+        !speciesTouchedRef.current
+      ) {
         setSpecies(top.species_name);
       }
     } catch {
       // Non-blocking: user can still pick species manually
     } finally {
-      setPredicting(false);
+      if (seq === photoSeqRef.current) setPredicting(false);
     }
+  };
+
+  /** Выбор вида человеком: после этого подсказка его уже не перезаписывает */
+  const pickSpecies = (name: string) => {
+    speciesTouchedRef.current = true;
+    setSpecies(name);
   };
 
   const handleRemovePhoto = () => {
     if (previewUrl) {
       URL.revokeObjectURL(previewUrl);
     }
+    photoSeqRef.current++;
     setPhotoFile(null);
     setPreviewUrl(null);
     setPredictions([]);
     setPredictionInfo(null);
+    setPredicting(false);
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -441,8 +478,16 @@ export function AddTreeModal({
                 <Sparkles size={16} />{" "}
                 {predictionInfo?.source === "plantnet"
                   ? "Pl@ntNet: вероятные виды"
-                  : "Предварительная оценка по цвету — без сети, проверьте вид сами"}
+                  : `Предварительная оценка по цвету (${
+                      FALLBACK_LABEL[predictionInfo?.fallbackReason ?? "offline"]
+                    }) — проверьте вид сами`}
               </div>
+              {predictionInfo?.source === "plantnet" && predictionInfo.topOther && (
+                <small style={{ color: "var(--color-text-muted, #64748b)" }}>
+                  Больше всего похоже на {predictionInfo.topOther} — этого вида нет в справочнике.
+                  Проверьте вид внимательно.
+                </small>
+              )}
               <div className="predictions-list">
                 {predictions.map((p) => {
                   const isActive = species === p.species_name;
@@ -452,7 +497,7 @@ export function AddTreeModal({
                       key={p.species_id}
                       type="button"
                       className={`prediction-chip ${isActive ? "active" : ""}`}
-                      onClick={() => setSpecies(p.species_name)}
+                      onClick={() => pickSpecies(p.species_name)}
                     >
                       <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
                         {isActive && <Check size={16} color="var(--color-primary)" />}
@@ -488,7 +533,7 @@ export function AddTreeModal({
           {/* Species Select */}
           <label>
             Вид дерева (Мангистау)
-            <select value={species} onChange={(e) => setSpecies(e.target.value)}>
+            <select value={species} onChange={(e) => pickSpecies(e.target.value)}>
               {speciesCatalog.map((s) => (
                 <option key={s.id} value={s.name_ru}>
                   {s.name_ru}

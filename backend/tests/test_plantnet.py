@@ -74,12 +74,39 @@ def test_identify_retries_with_leaf_when_auto_rejected():
     def handler(request: httpx.Request) -> httpx.Response:
         organs.append(b"auto" in request.content)
         if organs[-1]:
-            return httpx.Response(400, json={"message": "bad organ"})
+            return httpx.Response(400, json={"message": "Invalid organs value"})
         return httpx.Response(200, json={"results": [_result(0.6, "Tamarix ramosissima")]})
 
     res = _identify(handler)
     assert organs == [True, False]
     assert res.predictions[0].species_id == "tamarix_ramosissima"
+
+
+def test_identify_other_400_is_not_retried():
+    calls = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        calls.append(1)
+        return httpx.Response(400, json={"message": "Image too small"})
+
+    with pytest.raises(plantnet.PlantNetUnavailable):
+        _identify(handler)
+    assert len(calls) == 1  # второй запрос не тратит лимит
+
+
+def test_identify_broken_image_raises_unavailable():
+    with pytest.raises(plantnet.PlantNetUnavailable):
+        asyncio.run(plantnet.identify(b"\xff\xd8\xff not really a jpeg", "KEY"))
+
+
+def test_endpoint_truncated_photo_falls_back_instead_of_500(client, monkeypatch):
+    _with_key(client)
+    monkeypatch.setattr(
+        plantnet, "prepare_image", lambda b: (_ for _ in ()).throw(OSError("image file is truncated"))
+    )
+    resp = client.post("/api/predict-species", files={"file": ("t.png", make_test_image_bytes(), "image/png")})
+    assert resp.status_code == 200
+    assert resp.json()["source"] == "heuristic"
 
 
 @pytest.mark.parametrize("status", [401, 429, 500])
