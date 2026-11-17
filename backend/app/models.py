@@ -36,6 +36,8 @@ class CareTask(Base):
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
     tree_id: Mapped[int] = mapped_column(Integer, ForeignKey("trees.id", ondelete="CASCADE"), nullable=False, index=True)
+    # Идентификатор с телефона: повторная отправка офлайн-очереди не создаёт дубль
+    client_id: Mapped[str | None] = mapped_column(String(64), unique=True, nullable=True, index=True)
     task_type: Mapped[str] = mapped_column(String(32), nullable=False)
     status: Mapped[str] = mapped_column(String(24), nullable=False, default="pending", index=True)
     notes: Mapped[str | None] = mapped_column(Text, nullable=True)

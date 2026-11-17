@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { CheckCircle2, CloudDownload, Plus, Trees, Wifi, WifiOff } from "lucide-react";
-import { fetchSpecies, fetchTreeDetail, fetchTrees, pingServer } from "./api";
+import { fetchSpecies, fetchTasks, fetchTrees, pingServer } from "./api";
 import { AddTreeModal } from "./components/AddTreeModal";
 import { OfflinePanel } from "./components/OfflinePanel";
 import { TreeMap } from "./components/TreeMap";
@@ -8,14 +8,26 @@ import { TreePassportModal } from "./components/TreePassportModal";
 import {
   getBundleStatus,
   getCachedSpecies,
+  getCachedTasks,
   getCachedTrees,
+  getPendingTaskOps,
   getPendingTrees,
   saveCachedSpecies,
+  saveCachedTasks,
   saveCachedTrees,
-  syncPendingTrees,
+  syncPending,
+  type SyncResult,
 } from "./offline/db";
-import type { OfflineBundleStatus, SpeciesInfo, Tree } from "./types";
+import { applyPendingConditions, sameTree, tasksForTree } from "./offline/tasks";
+import type { CareTask, OfflineBundleStatus, OfflineTaskOp, SpeciesInfo, Tree } from "./types";
 import { pilotStats } from "./pilot";
+
+function syncMessage(res: SyncResult, prefix: string): string | null {
+  const parts: string[] = [];
+  if (res.synced > 0) parts.push(`${prefix}: ${res.synced}`);
+  if (res.rejected > 0) parts.push(`не принято сервером: ${res.rejected} (дерево удалено)`);
+  return parts.length ? parts.join(" · ") : null;
+}
 
 const SERVER_RETRY_MS = 30000;
 
@@ -25,6 +37,8 @@ export function App() {
   );
   const [trees, setTrees] = useState<Tree[]>([]);
   const [pendingTrees, setPendingTrees] = useState<Tree[]>([]);
+  const [tasks, setTasks] = useState<CareTask[]>([]);
+  const [pendingOps, setPendingOps] = useState<OfflineTaskOp[]>([]);
   const [speciesCatalog, setSpeciesCatalog] = useState<SpeciesInfo[]>([]);
   const [selectedSpecies, setSelectedSpecies] = useState("");
   const [selectedCondition, setSelectedCondition] = useState("");
@@ -60,51 +74,57 @@ export function App() {
       created_at: p.created_at,
     }));
     setPendingTrees(mapped);
+    setPendingOps(await getPendingTaskOps());
+  }, []);
+
+  const loadFromCache = useCallback(async () => {
+    const [cachedT, cachedS, cachedTasks] = await Promise.all([
+      getCachedTrees(),
+      getCachedSpecies(),
+      getCachedTasks(),
+    ]);
+    setTrees(cachedT);
+    setSpeciesCatalog(cachedS);
+    setTasks(cachedTasks);
   }, []);
 
   const loadData = useCallback(async () => {
     try {
       if (isOnline) {
-        // Auto-sync any pending offline trees on startup/refresh
-        const pending = await getPendingTrees();
-        if (pending.length > 0) {
-          const syncRes = await syncPendingTrees();
-          if (syncRes.synced > 0) {
-            showToast(`Синхронизировано: ${syncRes.synced} дер.`);
-          }
+        // Автоотправка очереди (деревья и задачи) при запуске и обновлении
+        const [pending, ops] = await Promise.all([getPendingTrees(), getPendingTaskOps()]);
+        if (pending.length + ops.length > 0) {
+          const msg = syncMessage(await syncPending(), "Синхронизировано");
+          if (msg) showToast(msg);
         }
 
         const [fc, species] = await Promise.all([fetchTrees(), fetchSpecies()]);
         const list = fc.features.map((f) => f.properties);
         setTrees(list);
         setSpeciesCatalog(species);
+        // Журнал ухода не должен ломать загрузку карты, если что-то пошло не так
+        const serverTasks = await fetchTasks().catch(() => null);
+        if (serverTasks) {
+          setTasks(serverTasks);
+          await saveCachedTasks(serverTasks);
+        } else {
+          setTasks(await getCachedTasks());
+        }
         await Promise.all([saveCachedTrees(list), saveCachedSpecies(species)]);
       } else {
-        const [cachedT, cachedS] = await Promise.all([
-          getCachedTrees(),
-          getCachedSpecies(),
-        ]);
-        setTrees(cachedT);
-        setSpeciesCatalog(cachedS);
+        await loadFromCache();
       }
     } catch {
       setIsOnline(false);
-      const [cachedT, cachedS] = await Promise.all([
-        getCachedTrees(),
-        getCachedSpecies(),
-      ]);
-      setTrees(cachedT);
-      setSpeciesCatalog(cachedS);
+      await loadFromCache();
     }
     await loadPending();
     setBundleStatus(await getBundleStatus());
-  }, [isOnline, loadPending, showToast]);
+  }, [isOnline, loadFromCache, loadPending, showToast]);
 
   const handleSyncNow = useCallback(async () => {
-    const res = await syncPendingTrees();
-    if (res.synced > 0) {
-      showToast(`Отправлено на сервер: ${res.synced} дер.`);
-    }
+    const msg = syncMessage(await syncPending(), "Отправлено на сервер");
+    if (msg) showToast(msg);
     await loadData();
   }, [loadData, showToast]);
 
@@ -150,8 +170,8 @@ export function App() {
     const uniquePending = pendingTrees.filter(
       (p) => !p.client_id || !serverClientIds.has(p.client_id)
     );
-    return [...uniquePending, ...trees];
-  }, [pendingTrees, trees]);
+    return applyPendingConditions([...uniquePending, ...trees], pendingOps);
+  }, [pendingTrees, trees, pendingOps]);
 
   const pilot = useMemo(() => pilotStats(allTrees), [allTrees]);
 
@@ -163,33 +183,24 @@ export function App() {
     });
   }, [allTrees, selectedSpecies, selectedCondition]);
 
-  const handleSelectTree = useCallback(
-    async (tree: Tree) => {
-      setActiveTree(tree);
-      if (tree.id > 0 && isOnline) {
-        try {
-          const detail = await fetchTreeDetail(tree.id);
-          setActiveTree(detail);
-        } catch {
-          // Keep basic tree info if detail fetch fails
-        }
-      }
-    },
-    [isOnline]
-  );
+  const handleSelectTree = useCallback((tree: Tree) => setActiveTree(tree), []);
+
+  // Паспорт всегда показывает свежую версию дерева (после отправки офлайн-дерево
+  // получает серверный id) и журнал ухода: сервер/кеш плюс очередь телефона.
+  const activeView = useMemo(() => {
+    if (!activeTree) return null;
+    const fresh = allTrees.find((t) => sameTree(t, activeTree)) ?? activeTree;
+    return { ...fresh, tasks: tasksForTree(fresh, tasks, pendingOps) };
+  }, [activeTree, allTrees, tasks, pendingOps]);
 
   // Соседи активного дерева — для карты переноса точки
   const otherTrees = useMemo(
-    () => (activeTree ? allTrees.filter((t) => t.id !== activeTree.id) : allTrees),
-    [allTrees, activeTree]
+    () => (activeView ? allTrees.filter((t) => !sameTree(t, activeView)) : allTrees),
+    [allTrees, activeView]
   );
 
-  const handleTreeUpdated = async (treeId: number) => {
+  const handleTreeUpdated = async () => {
     await loadData();
-    if (treeId > 0 && isOnline) {
-      const detail = await fetchTreeDetail(treeId);
-      setActiveTree(detail);
-    }
   };
 
   return (
@@ -250,7 +261,9 @@ export function App() {
             <CloudDownload size={16} />
             <span>
               {bundleStatus.ready ? "Офлайн ✓" : "Офлайн"}
-              {pendingTrees.length > 0 ? ` (${pendingTrees.length})` : ""}
+              {pendingTrees.length + pendingOps.length > 0
+                ? ` (${pendingTrees.length + pendingOps.length})`
+                : ""}
             </span>
           </button>
 
@@ -289,12 +302,13 @@ export function App() {
       )}
 
       {/* Tree Passport Details Modal */}
-      {activeTree && (
+      {activeView && (
         <TreePassportModal
-          tree={activeTree}
+          tree={activeView}
           isOnline={isOnline}
           onClose={() => setActiveTree(null)}
           onUpdated={handleTreeUpdated}
+          onServerUnreachable={() => setIsOnline(false)}
           onDeleted={async () => {
             setActiveTree(null);
             await loadData();
@@ -332,6 +346,7 @@ export function App() {
         <OfflinePanel
           status={bundleStatus}
           pendingCount={pendingTrees.length}
+          pendingTasksCount={pendingOps.length}
           isOnline={isOnline}
           onClose={() => setShowOfflinePanel(false)}
           onStatusChange={(next) => setBundleStatus(next)}

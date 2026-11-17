@@ -7,6 +7,8 @@ import { useInstallApp } from "../utils/install";
 interface OfflinePanelProps {
   status: OfflineBundleStatus;
   pendingCount: number;
+  /** Поставленные и закрытые без сети задачи */
+  pendingTasksCount?: number;
   isOnline: boolean;
   onClose: () => void;
   onStatusChange: (status: OfflineBundleStatus) => void;
@@ -16,6 +18,7 @@ interface OfflinePanelProps {
 export function OfflinePanel({
   status,
   pendingCount,
+  pendingTasksCount = 0,
   isOnline,
   onClose,
   onStatusChange,
@@ -185,11 +188,17 @@ export function OfflinePanel({
         </button>
 
         {/* Pending Sync Section */}
-        {pendingCount > 0 && (
+        {pendingCount + pendingTasksCount > 0 && (
           <div className="sync-box">
             <div>
               <div style={{ fontWeight: 600, color: "#9a3412" }}>
-                Ожидают отправки: {pendingCount} дер.
+                Ожидают отправки:{" "}
+                {[
+                  pendingCount > 0 ? `${pendingCount} дер.` : null,
+                  pendingTasksCount > 0 ? `${pendingTasksCount} по задачам` : null,
+                ]
+                  .filter(Boolean)
+                  .join(", ")}
               </div>
               <div className="muted" style={{ fontSize: 11, color: "#c2410c" }}>
                 Сохранены в памяти устройства

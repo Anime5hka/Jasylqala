@@ -27,7 +27,42 @@ export interface CareTask {
   photo_after_url: string | null;
   created_at: string;
   completed_at: string | null;
+  client_id?: string | null;
+  /** Есть неотправленные изменения в очереди телефона (локальное поле) */
+  pending?: boolean;
+  /** Фото лежит в телефоне и ещё не загружено (локальное поле) */
+  pendingPhoto?: boolean;
 }
+
+/** Задача, поставленная без сети. Дерево — по серверному id или по client_id (дерево тоже в очереди). */
+export interface OfflineTaskCreateOp {
+  op_id: string;
+  kind: "create";
+  client_id: string;
+  tree_id: number | null;
+  tree_client_id: string | null;
+  task_type: TaskType;
+  notes: string;
+  photoBlob?: Blob;
+  photo_url?: string | null;
+  created_at: string;
+}
+
+/** Закрытие задачи без сети. Задача — по серверному id или по client_id (задача тоже в очереди). */
+export interface OfflineTaskCompleteOp {
+  op_id: string;
+  kind: "complete";
+  task_id: number | null;
+  task_client_id: string | null;
+  tree_id: number | null;
+  tree_client_id: string | null;
+  tree_condition?: ConditionType;
+  photoBlob?: Blob;
+  photo_url?: string | null;
+  completed_at: string;
+}
+
+export type OfflineTaskOp = OfflineTaskCreateOp | OfflineTaskCompleteOp;
 
 export interface Tree {
   id: number;

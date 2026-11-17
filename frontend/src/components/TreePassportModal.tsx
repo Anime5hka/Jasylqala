@@ -4,11 +4,14 @@ import {
   apiUrl,
   createCareTask,
   deleteTree,
+  isNetworkError,
   updateCareTask,
   updateTree,
   uploadPhoto,
   type TreeUpdatePayload,
 } from "../api";
+import { addPendingTaskOp } from "../offline/db";
+import { makeClientId } from "../offline/tasks";
 import { compressImage } from "../utils/image";
 import type { CareTask, ConditionType, SpeciesInfo, TaskType, Tree } from "../types";
 import { LocationPicker } from "./LocationPicker";
@@ -24,7 +27,11 @@ interface TreePassportModalProps {
   speciesCatalog?: SpeciesInfo[];
   /** Остальные деревья — показываются на карте при переносе точки */
   otherTrees?: Tree[];
+  /** Сервер не ответил, запись ушла в очередь телефона — приложению пора в офлайн */
+  onServerUnreachable?: () => void;
 }
+
+const QUEUED_NOTICE = "Сохранено в телефоне — отправится само, когда появится связь";
 
 const NO_SPECIES: SpeciesInfo[] = [];
 const NO_TREES: Tree[] = [];
@@ -49,12 +56,16 @@ export function TreePassportModal({
   onDeleted,
   speciesCatalog = NO_SPECIES,
   otherTrees = NO_TREES,
+  onServerUnreachable,
 }: TreePassportModalProps) {
   const [taskType, setTaskType] = useState<TaskType>("watering");
   const [taskNotes, setTaskNotes] = useState("");
   const [beforeFile, setBeforeFile] = useState<File | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+  // Сброс поля выбора файла после сохранения задачи
+  const [fileInputKey, setFileInputKey] = useState(0);
   const [copiedCoords, setCopiedCoords] = useState(false);
 
   // Исправление паспорта
@@ -144,28 +155,62 @@ export function TreePassportModal({
     setTimeout(() => setCopiedCoords(false), 2000);
   };
 
+  const treeRef = {
+    tree_id: tree.id > 0 ? tree.id : null,
+    tree_client_id: tree.client_id || null,
+  };
+
   const handleAddTask = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!isOnline) {
-      setError("Добавление задач доступно при подключении к сети");
-      return;
-    }
     setBusy(true);
     setError(null);
-    try {
-      let photoBeforeUrl: string | null = null;
-      if (beforeFile) {
-        const compressed = await compressImage(beforeFile);
-        photoBeforeUrl = await uploadPhoto(compressed, beforeFile.name);
-      }
-      await createCareTask(tree.id, {
-        task_type: taskType,
-        notes: taskNotes.trim() || undefined,
-        photo_before_url: photoBeforeUrl,
-      });
+    setNotice(null);
+    // Один client_id и для запроса, и для очереди: если ответ не дошёл, дубля не будет
+    const clientId = makeClientId("task");
+    const notes = taskNotes.trim();
+    const done = () => {
       setTaskNotes("");
       setBeforeFile(null);
+      setFileInputKey((k) => k + 1);
       onUpdated(tree.id);
+    };
+    try {
+      const photo = beforeFile ? await compressImage(beforeFile) : null;
+      const queue = async (photoUrl: string | null) => {
+        await addPendingTaskOp({
+          op_id: clientId,
+          kind: "create",
+          client_id: clientId,
+          ...treeRef,
+          task_type: taskType,
+          notes,
+          photo_url: photoUrl,
+          photoBlob: photoUrl ? undefined : photo || undefined,
+          created_at: new Date().toISOString(),
+        });
+        setNotice(QUEUED_NOTICE);
+        done();
+      };
+      // Без сети или дерево само ещё в очереди — задача ждёт в телефоне
+      if (!isOnline || tree.id < 0) {
+        await queue(null);
+        return;
+      }
+      let photoUrl: string | null = null;
+      try {
+        if (photo) photoUrl = await uploadPhoto(photo, beforeFile?.name || "before.jpg");
+        await createCareTask(tree.id, {
+          client_id: clientId,
+          task_type: taskType,
+          notes: notes || undefined,
+          photo_before_url: photoUrl,
+        });
+        done();
+      } catch (err) {
+        if (!isNetworkError(err)) throw err;
+        await queue(photoUrl);
+        onServerUnreachable?.();
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : "Ошибка создания задачи");
     } finally {
@@ -174,27 +219,52 @@ export function TreePassportModal({
   };
 
   const handleCompleteTask = async (task: CareTask, file?: File | null) => {
-    if (!isOnline) {
-      setError("Закрытие задач доступно при подключении к сети");
-      return;
-    }
     setBusy(true);
     setError(null);
-    try {
-      let photoAfterUrl: string | null = null;
-      if (file) {
-        const compressed = await compressImage(file);
-        photoAfterUrl = await uploadPhoto(compressed, file.name);
-      }
-      await updateCareTask(task.id, {
-        status: "done",
-        photo_after_url: photoAfterUrl,
-        // Результат ухода обновляет состояние в паспорте
-        tree_condition: resultCondition !== tree.condition ? resultCondition : undefined,
-      });
+    setNotice(null);
+    // Результат ухода обновляет состояние в паспорте
+    const treeCondition = resultCondition !== tree.condition ? resultCondition : undefined;
+    const done = () => {
       setClosingTaskId(null);
       setAfterFile(null);
       onUpdated(tree.id);
+    };
+    try {
+      const photo = file ? await compressImage(file) : null;
+      const queue = async (photoUrl: string | null) => {
+        await addPendingTaskOp({
+          op_id: makeClientId("close"),
+          kind: "complete",
+          task_id: task.id > 0 ? task.id : null,
+          task_client_id: task.client_id || null,
+          ...treeRef,
+          tree_condition: treeCondition,
+          photo_url: photoUrl,
+          photoBlob: photoUrl ? undefined : photo || undefined,
+          completed_at: new Date().toISOString(),
+        });
+        setNotice(QUEUED_NOTICE);
+        done();
+      };
+      // Задача ещё не дошла до сервера — закрытие встаёт в очередь следом за ней
+      if (!isOnline || task.id < 0) {
+        await queue(null);
+        return;
+      }
+      let photoUrl: string | null = null;
+      try {
+        if (photo) photoUrl = await uploadPhoto(photo, file?.name || "after.jpg");
+        await updateCareTask(task.id, {
+          status: "done",
+          photo_after_url: photoUrl,
+          tree_condition: treeCondition,
+        });
+        done();
+      } catch (err) {
+        if (!isNetworkError(err)) throw err;
+        await queue(photoUrl);
+        onServerUnreachable?.();
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : "Ошибка обновления задачи");
     } finally {
@@ -396,7 +466,8 @@ export function TreePassportModal({
           </form>
         )}
 
-        {tree.id > 0 && (
+        {/* Журнал доступен и без сети, и для дерева, которое само ещё ждёт отправки */}
+        {(
           <>
             <hr className="divider" />
             <div className="tasks-header">
@@ -407,6 +478,11 @@ export function TreePassportModal({
             </div>
 
             {error && !editing && <div className="alert-error">{error}</div>}
+            {notice && (
+              <div className="alert-info" role="status">
+                {notice}
+              </div>
+            )}
 
             <div className="tasks-list">
               {(!tree.tasks || tree.tasks.length === 0) && (
@@ -425,7 +501,7 @@ export function TreePassportModal({
                 </div>
               )}
               {tree.tasks?.map((task) => (
-                <div key={task.id} className="task-item">
+                <div key={task.client_id || task.id} className="task-item">
                   <div className="task-top">
                     <span className="task-title">
                       {task.task_type === "watering" && <Droplets size={16} color="#0284c7" />}
@@ -433,12 +509,20 @@ export function TreePassportModal({
                       {task.task_type === "inspection" && <Search size={16} color="#059669" />}
                       {TASK_LABELS[task.task_type] || task.task_type}
                     </span>
-                    <span className={`badge badge-task-${task.status}`}>
-                      {task.status === "done" ? "Выполнено" : "В работе"}
+                    <span className="badge-row">
+                      {task.pending && <span className="badge badge-offline">Ожидает отправки</span>}
+                      <span className={`badge badge-task-${task.status}`}>
+                        {task.status === "done" ? "Выполнено" : "В работе"}
+                      </span>
                     </span>
                   </div>
 
                   {task.notes && <p className="task-notes">{task.notes}</p>}
+                  {task.pendingPhoto && (
+                    <p className="muted" style={{ fontSize: 12, margin: "4px 0 0" }}>
+                      📷 Фото в телефоне, загрузится вместе с задачей
+                    </p>
+                  )}
 
                   {(task.photo_before_url || task.photo_after_url) && (
                     <div className="task-photos">
@@ -549,6 +633,7 @@ export function TreePassportModal({
                 <label className="file-label" style={{ fontSize: 13, color: "var(--color-text-muted)" }}>
                   Фото «до» (необязательно):
                   <input
+                    key={fileInputKey}
                     type="file"
                     accept="image/*"
                     onChange={(e) => setBeforeFile(e.target.files?.[0] || null)}

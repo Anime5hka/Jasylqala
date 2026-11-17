@@ -33,6 +33,8 @@ class PredictResponse(BaseModel):
 
 
 class CareTaskCreate(BaseModel):
+    # Тот же client_id уйдёт в офлайн-очередь, если ответ не дошёл, — дубля не будет
+    client_id: str | None = Field(default=None, max_length=64)
     task_type: TaskType
     notes: str | None = Field(default=None, max_length=1000)
     photo_before_url: str | None = Field(default=None, max_length=500)
@@ -52,6 +54,7 @@ class CareTaskOut(BaseModel):
 
     id: int
     tree_id: int
+    client_id: str | None = None
     task_type: str
     status: str
     notes: str | None
@@ -71,6 +74,8 @@ class TreeCreate(BaseModel):
     photo_url: str | None = Field(default=None, max_length=500)
     notes: str | None = Field(default=None, max_length=1000)
     is_demo: bool = False
+    # Когда дерево внесли на телефоне (офлайн-очередь уходит позже). Нет — время сервера.
+    created_at: datetime | None = None
 
     @field_validator("species")
     @classmethod
@@ -135,11 +140,53 @@ class TreeFeatureCollection(BaseModel):
     features: list[GeoJSONFeature]
 
 
+class OfflineTaskCreate(BaseModel):
+    """Задача, поставленная на телефоне без сети.
+
+    Дерево указывается серверным id или client_id (если само дерево тоже ещё
+    в очереди и уходит в этом же пакете).
+    """
+
+    client_id: str = Field(..., min_length=1, max_length=64)
+    tree_id: int | None = None
+    tree_client_id: str | None = Field(default=None, max_length=64)
+    task_type: TaskType
+    notes: str | None = Field(default=None, max_length=1000)
+    photo_before_url: str | None = Field(default=None, max_length=500)
+    created_at: datetime | None = None
+
+
+class OfflineTaskUpdate(BaseModel):
+    """Закрытие задачи на телефоне без сети. Задача — по id или по client_id."""
+
+    op_id: str = Field(..., min_length=1, max_length=64)
+    task_id: int | None = None
+    task_client_id: str | None = Field(default=None, max_length=64)
+    status: TaskStatusType = "done"
+    photo_after_url: str | None = Field(default=None, max_length=500)
+    tree_condition: ConditionType | None = None
+    tree_height_m: float | None = Field(default=None, gt=0.0, le=100.0)
+    completed_at: datetime | None = None
+
+
 class OfflineSyncRequest(BaseModel):
-    trees: list[TreeCreate]
+    trees: list[TreeCreate] = []
+    tasks: list[OfflineTaskCreate] = []
+    task_updates: list[OfflineTaskUpdate] = []
+
+
+class OfflineItemResult(BaseModel):
+    """Итог по одной записи очереди. rejected — повторять бессмысленно (дерево удалено и т.п.)."""
+
+    client_id: str
+    status: Literal["created", "duplicate", "updated", "rejected"]
+    id: int | None = None
+    detail: str | None = None
 
 
 class OfflineSyncResponse(BaseModel):
     synced: int
     skipped_duplicates: int
     trees: list[TreeOut]
+    task_results: list[OfflineItemResult] = []
+    task_update_results: list[OfflineItemResult] = []

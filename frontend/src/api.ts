@@ -140,9 +140,14 @@ export async function deleteTree(treeId: number): Promise<void> {
   }
 }
 
+/** Все задачи (status=open — только невыполненные). */
+export function fetchTasks(status?: "open" | TaskStatusType) {
+  return request<CareTask[]>(`/api/tasks${status ? `?status=${status}` : ""}`);
+}
+
 export const createCareTask = (
   treeId: number,
-  payload: { task_type: TaskType; notes?: string; photo_before_url?: string | null }
+  payload: { client_id?: string; task_type: TaskType; notes?: string; photo_before_url?: string | null }
 ) => request<CareTask>(`/api/trees/${treeId}/tasks`, jsonInit("POST", payload));
 
 export const updateCareTask = (

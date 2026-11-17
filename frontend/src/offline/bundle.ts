@@ -1,7 +1,7 @@
 import { apiUrl } from "../api";
-import type { OfflineBundleStatus, OfflinePart, SpeciesInfo, Tree } from "../types";
+import type { CareTask, OfflineBundleStatus, OfflinePart, SpeciesInfo, Tree } from "../types";
 import { PILOT_BOUNDS } from "../pilot";
-import { getBundleStatus, saveCachedSpecies, saveCachedTrees, setBundleStatus } from "./db";
+import { getBundleStatus, saveCachedSpecies, saveCachedTasks, saveCachedTrees, setBundleStatus } from "./db";
 
 export interface BundleProgress {
   stage: OfflinePart | "done";
@@ -90,9 +90,11 @@ async function fetchData(onProgress?: Progress): Promise<number> {
   if (!resp.ok) {
     throw new Error("Не удалось скачать данные с сервера");
   }
-  const bundle: { species: SpeciesInfo[]; trees: Tree[] } = await resp.json();
+  const bundle: { species: SpeciesInfo[]; trees: Tree[]; tasks?: CareTask[] } = await resp.json();
   await saveCachedSpecies(bundle.species);
   await saveCachedTrees(bundle.trees);
+  // Журнал ухода — чтобы открытые задачи были видны и закрывались без сети
+  if (bundle.tasks) await saveCachedTasks(bundle.tasks);
   return bundle.trees.length;
 }
 

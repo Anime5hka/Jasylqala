@@ -1,5 +1,14 @@
 import { openDB, type DBSchema, type IDBPDatabase } from "idb";
-import type { OfflineBundleStatus, OfflinePendingTree, SpeciesInfo, Tree } from "../types";
+import type {
+  CareTask,
+  OfflineBundleStatus,
+  OfflinePendingTree,
+  OfflineTaskCompleteOp,
+  OfflineTaskCreateOp,
+  OfflineTaskOp,
+  SpeciesInfo,
+  Tree,
+} from "../types";
 import { UPLOAD_TIMEOUT_MS, apiUrl, fetchWithTimeout, isNetworkError, uploadPhoto } from "../api";
 
 interface JasylqalaDB extends DBSchema {
@@ -19,13 +28,25 @@ interface JasylqalaDB extends DBSchema {
     key: string;
     value: OfflineBundleStatus;
   };
+  /** Задачи, поставленные и закрытые без сети */
+  pendingTaskOps: {
+    key: string;
+    value: OfflineTaskOp;
+  };
+  /** Журнал ухода с сервера — чтобы видеть открытые задачи без сети */
+  cachedTasks: {
+    key: number;
+    value: CareTask;
+  };
 }
 
 let dbPromise: Promise<IDBPDatabase<JasylqalaDB>> | null = null;
 
 function getDb(): Promise<IDBPDatabase<JasylqalaDB>> {
   if (!dbPromise) {
-    dbPromise = openDB<JasylqalaDB>("jasylqala-offline", 1, {
+    // Версия 2: очередь задач и кеш журнала ухода. Старые хранилища не трогаем —
+    // деревья, ждущие отправки, переживают обновление приложения.
+    dbPromise = openDB<JasylqalaDB>("jasylqala-offline", 2, {
       upgrade(db) {
         if (!db.objectStoreNames.contains("pendingTrees")) {
           db.createObjectStore("pendingTrees", { keyPath: "client_id" });
@@ -38,6 +59,12 @@ function getDb(): Promise<IDBPDatabase<JasylqalaDB>> {
         }
         if (!db.objectStoreNames.contains("meta")) {
           db.createObjectStore("meta");
+        }
+        if (!db.objectStoreNames.contains("pendingTaskOps")) {
+          db.createObjectStore("pendingTaskOps", { keyPath: "op_id" });
+        }
+        if (!db.objectStoreNames.contains("cachedTasks")) {
+          db.createObjectStore("cachedTasks", { keyPath: "id" });
         }
       },
     }).catch((err) => {
@@ -63,7 +90,25 @@ export async function removePendingTree(clientId: string): Promise<void> {
   await db.delete("pendingTrees", clientId);
 }
 
-async function replaceStore<K extends "cachedTrees" | "cachedSpecies">(
+export async function addPendingTaskOp(op: OfflineTaskOp): Promise<void> {
+  const db = await getDb();
+  await db.put("pendingTaskOps", op);
+}
+
+export async function getPendingTaskOps(): Promise<OfflineTaskOp[]> {
+  const db = await getDb();
+  const ops = await db.getAll("pendingTaskOps");
+  // Порядок важен: задача создаётся раньше, чем закрывается
+  const time = (op: OfflineTaskOp) => (op.kind === "create" ? op.created_at : op.completed_at);
+  return ops.sort((a, b) => time(a).localeCompare(time(b)));
+}
+
+export async function removePendingTaskOp(opId: string): Promise<void> {
+  const db = await getDb();
+  await db.delete("pendingTaskOps", opId);
+}
+
+async function replaceStore<K extends "cachedTrees" | "cachedSpecies" | "cachedTasks">(
   storeName: K,
   items: Array<JasylqalaDB[K]["value"]>
 ): Promise<void> {
@@ -78,6 +123,8 @@ export const saveCachedTrees = (trees: Tree[]) => replaceStore("cachedTrees", tr
 export const getCachedTrees = async (): Promise<Tree[]> => (await getDb()).getAll("cachedTrees");
 export const saveCachedSpecies = (species: SpeciesInfo[]) => replaceStore("cachedSpecies", species);
 export const getCachedSpecies = async (): Promise<SpeciesInfo[]> => (await getDb()).getAll("cachedSpecies");
+export const saveCachedTasks = (tasks: CareTask[]) => replaceStore("cachedTasks", tasks);
+export const getCachedTasks = async (): Promise<CareTask[]> => (await getDb()).getAll("cachedTasks");
 
 export async function getBundleStatus(): Promise<OfflineBundleStatus> {
   const db = await getDb();
@@ -98,58 +145,114 @@ export async function setBundleStatus(status: OfflineBundleStatus): Promise<void
 }
 
 export interface SyncResult {
+  /** Отправлено деревьев и операций с задачами */
   synced: number;
+  /** Не ушло сейчас, осталось в очереди */
   failed: number;
+  /** Сервер отклонил (дерево удалено и т.п.) — убрано из очереди */
+  rejected: number;
+}
+
+interface ItemResult {
+  client_id: string;
+  status: "created" | "duplicate" | "updated" | "rejected";
 }
 
 let syncInFlight: Promise<SyncResult> | null = null;
 
 /**
- * Отправляет офлайн-очередь на сервер.
+ * Отправляет офлайн-очередь (деревья и задачи) на сервер одним пакетом.
  * Повторный вызов во время отправки возвращает тот же промис —
  * иначе событие `online` и перезагрузка данных запускают две отправки
  * и фото загружаются дважды.
  */
-export function syncPendingTrees(): Promise<SyncResult> {
+export function syncPending(): Promise<SyncResult> {
   if (!syncInFlight) {
-    syncInFlight = doSyncPendingTrees().finally(() => {
+    syncInFlight = doSync().finally(() => {
       syncInFlight = null;
     });
   }
   return syncInFlight;
 }
 
-async function doSyncPendingTrees(): Promise<SyncResult> {
+/** Старое имя — отправляет всю очередь, не только деревья. */
+export const syncPendingTrees = syncPending;
+
+class ServerUnreachable extends Error {}
+
+/** Загружает фото элемента очереди (один раз) и запоминает адрес в телефоне. */
+async function ensurePhoto<T extends { photo_url?: string | null; photoBlob?: Blob }>(
+  item: T,
+  name: string,
+  save: (item: T) => Promise<void>
+): Promise<string | null> {
+  if (item.photo_url || !item.photoBlob) return item.photo_url || null;
+  try {
+    item.photo_url = await uploadPhoto(item.photoBlob, name);
+  } catch (err) {
+    // Сервер недоступен — не ждём таймаут на каждом фото, пробуем позже целиком
+    if (isNetworkError(err)) throw new ServerUnreachable();
+    throw err;
+  }
+  await save(item);
+  return item.photo_url;
+}
+
+async function doSync(): Promise<SyncResult> {
   const pending = await getPendingTrees();
-  if (pending.length === 0) return { synced: 0, failed: 0 };
+  const ops = await getPendingTaskOps();
+  const total = pending.length + ops.length;
+  if (total === 0) return { synced: 0, failed: 0, rejected: 0 };
+  const offline = { synced: 0, failed: total, rejected: 0 };
 
-  const prepared: Array<{
-    pendingItem: OfflinePendingTree;
-    photo_url: string | null;
-  }> = [];
-
+  const preparedTrees: Array<{ item: OfflinePendingTree; photo_url: string | null }> = [];
+  const creates: Array<{ op: OfflineTaskCreateOp; photo_url: string | null }> = [];
+  const completes: Array<{ op: OfflineTaskCompleteOp; photo_url: string | null }> = [];
   let failed = 0;
 
-  for (const item of pending) {
-    try {
-      let photoUrl: string | null = item.photo_url || null;
-      if (!photoUrl && item.photoBlob) {
-        photoUrl = await uploadPhoto(item.photoBlob, `${item.client_id}.jpg`);
-        item.photo_url = photoUrl;
-        await addPendingTree(item);
+  try {
+    for (const item of pending) {
+      try {
+        const photoUrl = await ensurePhoto(item, `${item.client_id}.jpg`, addPendingTree);
+        preparedTrees.push({ item, photo_url: photoUrl });
+      } catch (err) {
+        if (err instanceof ServerUnreachable) throw err;
+        failed += 1;
       }
-      prepared.push({ pendingItem: item, photo_url: photoUrl });
-    } catch (err) {
-      if (isNetworkError(err)) {
-        // Сервер недоступен — не ждём таймаут на каждом фото, пробуем позже целиком
-        return { synced: 0, failed: pending.length };
-      }
-      failed += 1;
     }
+
+    // Задача к дереву, которое само не уходит в этом пакете, подождёт:
+    // иначе сервер не найдёт дерево и задача пропадёт.
+    const heldTrees = new Set(
+      pending.filter((p) => !preparedTrees.some((t) => t.item === p)).map((p) => p.client_id)
+    );
+    const heldTasks = new Set<string>();
+
+    for (const op of ops) {
+      const waitsForTree = op.tree_client_id !== null && heldTrees.has(op.tree_client_id);
+      const waitsForTask = op.kind === "complete" && op.task_client_id !== null && heldTasks.has(op.task_client_id);
+      if (waitsForTree || waitsForTask) {
+        if (op.kind === "create") heldTasks.add(op.client_id);
+        failed += 1;
+        continue;
+      }
+      try {
+        const photoUrl = await ensurePhoto(op, `${op.op_id}.jpg`, addPendingTaskOp);
+        if (op.kind === "create") creates.push({ op, photo_url: photoUrl });
+        else completes.push({ op, photo_url: photoUrl });
+      } catch (err) {
+        if (err instanceof ServerUnreachable) throw err;
+        if (op.kind === "create") heldTasks.add(op.client_id);
+        failed += 1;
+      }
+    }
+  } catch (err) {
+    if (err instanceof ServerUnreachable) return offline;
+    throw err;
   }
 
-  if (prepared.length === 0) {
-    return { synced: 0, failed };
+  if (preparedTrees.length + creates.length + completes.length === 0) {
+    return { synced: 0, failed, rejected: 0 };
   }
 
   let resp: Response;
@@ -160,16 +263,35 @@ async function doSyncPendingTrees(): Promise<SyncResult> {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          trees: prepared.map(({ pendingItem, photo_url }) => ({
-            client_id: pendingItem.client_id,
-            species: pendingItem.species,
-            height_m: pendingItem.height_m,
-            condition: pendingItem.condition,
-            latitude: pendingItem.latitude,
-            longitude: pendingItem.longitude,
+          trees: preparedTrees.map(({ item, photo_url }) => ({
+            client_id: item.client_id,
+            species: item.species,
+            height_m: item.height_m,
+            condition: item.condition,
+            latitude: item.latitude,
+            longitude: item.longitude,
             photo_url,
-            notes: pendingItem.notes,
+            notes: item.notes,
             is_demo: false,
+            created_at: item.created_at,
+          })),
+          tasks: creates.map(({ op, photo_url }) => ({
+            client_id: op.client_id,
+            tree_id: op.tree_id,
+            tree_client_id: op.tree_client_id,
+            task_type: op.task_type,
+            notes: op.notes || null,
+            photo_before_url: photo_url,
+            created_at: op.created_at,
+          })),
+          task_updates: completes.map(({ op, photo_url }) => ({
+            op_id: op.op_id,
+            task_id: op.task_id,
+            task_client_id: op.task_client_id,
+            status: "done",
+            photo_after_url: photo_url,
+            tree_condition: op.tree_condition ?? null,
+            completed_at: op.completed_at,
           })),
         }),
       },
@@ -177,16 +299,37 @@ async function doSyncPendingTrees(): Promise<SyncResult> {
     );
   } catch {
     // Сеть/сервер недоступны — очередь остаётся в телефоне до следующей попытки
-    return { synced: 0, failed: pending.length };
+    return offline;
   }
 
-  if (!resp.ok) {
-    return { synced: 0, failed: pending.length };
+  if (!resp.ok) return offline;
+
+  const body: { task_results?: ItemResult[]; task_update_results?: ItemResult[] } = await resp
+    .json()
+    .catch(() => ({}));
+
+  for (const { item } of preparedTrees) {
+    await removePendingTree(item.client_id);
+  }
+  let synced = preparedTrees.length;
+  let rejected = 0;
+
+  // Задачу убираем из очереди, только если сервер ответил именно про неё.
+  // Старый сервер без поддержки задач промолчит — тогда задачи останутся в телефоне.
+  const byId = new Map<string, ItemResult>();
+  for (const r of [...(body.task_results ?? []), ...(body.task_update_results ?? [])]) {
+    byId.set(r.client_id, r);
+  }
+  for (const { op } of [...creates, ...completes]) {
+    const r = byId.get(op.kind === "create" ? op.client_id : op.op_id);
+    if (!r) {
+      failed += 1;
+      continue;
+    }
+    await removePendingTaskOp(op.op_id);
+    if (r.status === "rejected") rejected += 1;
+    else synced += 1;
   }
 
-  for (const { pendingItem } of prepared) {
-    await removePendingTree(pendingItem.client_id);
-  }
-
-  return { synced: prepared.length, failed };
+  return { synced, failed, rejected };
 }

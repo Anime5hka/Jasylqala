@@ -1,6 +1,6 @@
 import logging
 from contextlib import asynccontextmanager
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from fastapi import Depends, FastAPI, File, HTTPException, Query, UploadFile, status
 from fastapi.middleware.cors import CORSMiddleware
@@ -18,6 +18,7 @@ from app.schemas import (
     CareTaskUpdate,
     GeoJSONFeature,
     GeoJSONGeometry,
+    OfflineItemResult,
     OfflineSyncRequest,
     OfflineSyncResponse,
     PredictResponse,
@@ -48,17 +49,69 @@ def _get_live_tree(db: Session, tree_id: int) -> Tree:
     return tree
 
 
+def _client_time(value: datetime | None) -> datetime | None:
+    """Время с телефона. Часы телефона могут врать: время из будущего заменяем серверным."""
+    if value is None:
+        return None
+    if value.tzinfo is None:
+        value = value.replace(tzinfo=timezone.utc)
+    now = datetime.now(timezone.utc)
+    return now if value > now + timedelta(minutes=10) else value
+
+
 def _insert_tree(db: Session, payload: TreeCreate) -> tuple[Tree, bool]:
     if payload.client_id:
         existing = db.query(Tree).filter(Tree.client_id == payload.client_id).first()
         if existing:
             return existing, True
 
-    tree = Tree(**payload.model_dump())
+    data = payload.model_dump()
+    created_at = _client_time(data.pop("created_at", None))
+    tree = Tree(**data)
+    if created_at:
+        tree.created_at = created_at
     db.add(tree)
     db.flush()
     sync_postgis_point(db, tree.id, tree.latitude, tree.longitude)
     return tree, False
+
+
+def _apply_task_update(
+    task: CareTask,
+    *,
+    status_value: str | None,
+    notes: str | None = None,
+    photo_after_url: str | None = None,
+    tree_condition: str | None = None,
+    tree_height_m: float | None = None,
+    completed_at: datetime | None = None,
+) -> None:
+    """Смена статуса задачи; результат ухода обновляет паспорт и пишется в журнал."""
+    if status_value is not None:
+        task.status = status_value
+        if status_value == "done" and task.completed_at is None:
+            task.completed_at = _client_time(completed_at) or datetime.now(timezone.utc)
+        elif status_value != "done":
+            task.completed_at = None
+
+    if notes is not None:
+        task.notes = notes
+    if photo_after_url is not None:
+        task.photo_after_url = photo_after_url
+
+    tree = task.tree
+    log: list[str] = []
+    if tree_condition is not None and tree_condition != tree.condition:
+        log.append(
+            f"Состояние: {CONDITION_LABELS.get(tree.condition, tree.condition)} → "
+            f"{CONDITION_LABELS[tree_condition]}"
+        )
+        tree.condition = tree_condition
+    if tree_height_m is not None and tree_height_m != tree.height_m:
+        log.append(f"Высота: {tree.height_m:g} → {tree_height_m:g} м")
+        tree.height_m = tree_height_m
+    if log:
+        task.notes = " · ".join(filter(None, [task.notes, *log]))[:1000]
 
 
 @asynccontextmanager
@@ -184,9 +237,14 @@ def create_app() -> FastAPI:
         tree_id: int, payload: CareTaskCreate, db: Session = Depends(get_db)
     ) -> CareTaskOut:
         _get_live_tree(db, tree_id)
+        if payload.client_id:
+            existing = db.query(CareTask).filter(CareTask.client_id == payload.client_id).first()
+            if existing:
+                return CareTaskOut.model_validate(existing)
 
         task = CareTask(
             tree_id=tree_id,
+            client_id=payload.client_id,
             task_type=payload.task_type,
             status="pending",
             notes=payload.notes,
@@ -197,6 +255,23 @@ def create_app() -> FastAPI:
         db.refresh(task)
         return CareTaskOut.model_validate(task)
 
+    @app.get("/api/tasks", response_model=list[CareTaskOut])
+    def list_tasks(
+        status_filter: str | None = Query(default=None, alias="status"),
+        db: Session = Depends(get_db),
+    ) -> list[CareTaskOut]:
+        """Все задачи живых деревьев: для офлайн-кеша и общего списка бригады.
+
+        status=open — только невыполненные; иначе точное значение статуса.
+        """
+        query = db.query(CareTask).join(Tree).filter(Tree.deleted_at.is_(None))
+        if status_filter == "open":
+            query = query.filter(CareTask.status != "done")
+        elif status_filter:
+            query = query.filter(CareTask.status == status_filter)
+        tasks = query.order_by(CareTask.created_at.desc()).all()
+        return [CareTaskOut.model_validate(t) for t in tasks]
+
     @app.patch("/api/tasks/{task_id}", response_model=CareTaskOut)
     def update_care_task(
         task_id: int, payload: CareTaskUpdate, db: Session = Depends(get_db)
@@ -205,33 +280,14 @@ def create_app() -> FastAPI:
         if not task:
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Задача не найдена")
 
-        if payload.status is not None:
-            task.status = payload.status
-            if payload.status == "done" and task.completed_at is None:
-                task.completed_at = datetime.now(timezone.utc)
-            elif payload.status != "done":
-                task.completed_at = None
-
-        if payload.notes is not None:
-            task.notes = payload.notes
-        if payload.photo_after_url is not None:
-            task.photo_after_url = payload.photo_after_url
-
-        # Результат ухода обновляет паспорт; изменение фиксируется в журнале задачи
-        tree = task.tree
-        log: list[str] = []
-        if payload.tree_condition is not None and payload.tree_condition != tree.condition:
-            log.append(
-                f"Состояние: {CONDITION_LABELS.get(tree.condition, tree.condition)} → "
-                f"{CONDITION_LABELS[payload.tree_condition]}"
-            )
-            tree.condition = payload.tree_condition
-        if payload.tree_height_m is not None and payload.tree_height_m != tree.height_m:
-            log.append(f"Высота: {tree.height_m:g} → {payload.tree_height_m:g} м")
-            tree.height_m = payload.tree_height_m
-        if log:
-            task.notes = " · ".join(filter(None, [task.notes, *log]))[:1000]
-
+        _apply_task_update(
+            task,
+            status_value=payload.status,
+            notes=payload.notes,
+            photo_after_url=payload.photo_after_url,
+            tree_condition=payload.tree_condition,
+            tree_height_m=payload.tree_height_m,
+        )
         db.commit()
         db.refresh(task)
         return CareTaskOut.model_validate(task)
@@ -275,11 +331,75 @@ def create_app() -> FastAPI:
                 skipped += 1
             synced_trees.append(TreeOut.model_validate(tree))
 
+        # Задачи и их закрытие идут после деревьев: задача может ссылаться на дерево
+        # из этого же пакета. Ошибка в одной записи не валит весь пакет — иначе
+        # одна задача к удалённому дереву навсегда застрянет в очереди телефона.
+        task_results: list[OfflineItemResult] = []
+        for t in payload.tasks:
+            existing = db.query(CareTask).filter(CareTask.client_id == t.client_id).first()
+            if existing:
+                task_results.append(OfflineItemResult(client_id=t.client_id, status="duplicate", id=existing.id))
+                continue
+            tree_q = db.query(Tree).filter(Tree.deleted_at.is_(None))
+            if t.tree_id is not None:
+                tree = tree_q.filter(Tree.id == t.tree_id).first()
+            elif t.tree_client_id:
+                tree = tree_q.filter(Tree.client_id == t.tree_client_id).first()
+            else:
+                tree = None
+            if tree is None:
+                task_results.append(
+                    OfflineItemResult(client_id=t.client_id, status="rejected", detail="Дерево не найдено или удалено")
+                )
+                continue
+            task = CareTask(
+                tree_id=tree.id,
+                client_id=t.client_id,
+                task_type=t.task_type,
+                status="pending",
+                notes=(t.notes or "").strip() or None,
+                photo_before_url=t.photo_before_url,
+            )
+            created_at = _client_time(t.created_at)
+            if created_at:
+                task.created_at = created_at
+            db.add(task)
+            db.flush()
+            task_results.append(OfflineItemResult(client_id=t.client_id, status="created", id=task.id))
+
+        update_results: list[OfflineItemResult] = []
+        for u in payload.task_updates:
+            task_q = db.query(CareTask).join(Tree).filter(Tree.deleted_at.is_(None))
+            if u.task_id is not None:
+                task = task_q.filter(CareTask.id == u.task_id).first()
+            elif u.task_client_id:
+                task = task_q.filter(CareTask.client_id == u.task_client_id).first()
+            else:
+                task = None
+            if task is None:
+                update_results.append(
+                    OfflineItemResult(client_id=u.op_id, status="rejected", detail="Задача не найдена или дерево удалено")
+                )
+                continue
+            # Повтор той же отправки безопасен: completed_at не перезаписывается,
+            # состояние уже совпадает — новая строка в журнал не добавится
+            _apply_task_update(
+                task,
+                status_value=u.status,
+                photo_after_url=u.photo_after_url,
+                tree_condition=u.tree_condition,
+                tree_height_m=u.tree_height_m,
+                completed_at=u.completed_at,
+            )
+            update_results.append(OfflineItemResult(client_id=u.op_id, status="updated", id=task.id))
+
         db.commit()
         return OfflineSyncResponse(
             synced=len(synced_trees) - skipped,
             skipped_duplicates=skipped,
             trees=synced_trees,
+            task_results=task_results,
+            task_update_results=update_results,
         )
 
     @app.get("/api/pilot")
@@ -303,6 +423,15 @@ def create_app() -> FastAPI:
                 for s in SPECIES_CATALOG
             ],
             "trees": [TreeOut.model_validate(t).model_dump(mode="json") for t in trees],
+            # Журнал ухода — чтобы в поле без сети были видны и закрывались открытые задачи
+            "tasks": [
+                CareTaskOut.model_validate(task).model_dump(mode="json")
+                for task in db.query(CareTask)
+                .join(Tree)
+                .filter(Tree.deleted_at.is_(None))
+                .order_by(CareTask.created_at.desc())
+                .all()
+            ],
             "model_url": "/models/species_weights.json",
         }
 

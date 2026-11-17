@@ -62,11 +62,21 @@ def init_db(target_engine=None) -> None:
 
 def _add_missing_columns(eng) -> None:
     """create_all не меняет уже существующие таблицы — новые колонки добавляем вручную."""
-    existing = {c["name"] for c in inspect(eng).get_columns("trees")}
+    insp = inspect(eng)
+    existing = {c["name"] for c in insp.get_columns("trees")}
     if "deleted_at" not in existing:
         col_type = "TIMESTAMP WITH TIME ZONE" if eng.dialect.name == "postgresql" else "DATETIME"
         with eng.begin() as conn:
             conn.execute(text(f"ALTER TABLE trees ADD COLUMN deleted_at {col_type}"))
+
+    task_cols = {c["name"] for c in insp.get_columns("care_tasks")}
+    if "client_id" not in task_cols:
+        with eng.begin() as conn:
+            conn.execute(text("ALTER TABLE care_tasks ADD COLUMN client_id VARCHAR(64)"))
+            # Уникальный индекс: NULL у старых задач не мешает (NULL не равны друг другу)
+            conn.execute(
+                text("CREATE UNIQUE INDEX IF NOT EXISTS ix_care_tasks_client_id ON care_tasks (client_id)")
+            )
 
 
 def sync_postgis_point(db: Session, tree_id: int, lat: float, lon: float) -> None:
