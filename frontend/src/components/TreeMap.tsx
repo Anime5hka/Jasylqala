@@ -5,13 +5,20 @@ import { Compass, Target } from "lucide-react";
 import type { Tree } from "../types";
 import { PILOT, PILOT_BOUNDS, type PilotStats } from "../pilot";
 import { AKTAU_CENTER, OSM_STYLE } from "../mapStyle";
+import { treeKey } from "../offline/tasks";
 
 interface TreeMapProps {
   trees: Tree[];
   onSelectTree: (tree: Tree) => void;
   /** Прогресс пилотного квартала (считается по всем деревьям, без учёта фильтров) */
   pilot?: PilotStats;
+  /** Ключи деревьев (treeKey) с открытыми задачами — отмечаются на маркере */
+  taskTreeKeys?: Set<string>;
+  /** Показать точку на карте (из списка задач). seq меняется при каждом запросе. */
+  focus?: { lat: number; lon: number; seq: number } | null;
 }
+
+const NO_KEYS = new Set<string>();
 
 const CONDITION_COLORS: Record<string, string> = {
   good: "#16a34a",
@@ -19,7 +26,7 @@ const CONDITION_COLORS: Record<string, string> = {
   poor: "#dc2626",
 };
 
-export function TreeMap({ trees, onSelectTree, pilot }: TreeMapProps) {
+export function TreeMap({ trees, onSelectTree, pilot, taskTreeKeys = NO_KEYS, focus }: TreeMapProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<maplibregl.Map | null>(null);
   const markersRef = useRef<maplibregl.Marker[]>([]);
@@ -85,8 +92,9 @@ export function TreeMap({ trees, onSelectTree, pilot }: TreeMapProps) {
     trees.forEach((tree) => {
       const el = document.createElement("button");
       el.type = "button";
-      el.className = `tree-marker ${tree.id < 0 ? "pending-marker" : ""}`;
-      el.title = `${tree.species} (${tree.height_m} м) • ${tree.condition}`;
+      const hasTask = taskTreeKeys.has(treeKey(tree));
+      el.className = `tree-marker ${tree.id < 0 ? "pending-marker" : ""} ${hasTask ? "has-task" : ""}`;
+      el.title = `${tree.species} (${tree.height_m} м) • ${tree.condition}${hasTask ? " • есть задача" : ""}`;
       el.style.backgroundColor = CONDITION_COLORS[tree.condition] || "#16a34a";
       el.style.border = tree.id < 0 ? "3px dashed #ffffff" : "2px solid #ffffff";
       el.onclick = () => onSelectTree(tree);
@@ -101,7 +109,12 @@ export function TreeMap({ trees, onSelectTree, pilot }: TreeMapProps) {
       markersRef.current.forEach((m) => m.remove());
       markersRef.current = [];
     };
-  }, [trees, onSelectTree]);
+  }, [trees, onSelectTree, taskTreeKeys]);
+
+  useEffect(() => {
+    if (!focus || !mapRef.current) return;
+    mapRef.current.flyTo({ center: [focus.lon, focus.lat], zoom: 17, essential: true });
+  }, [focus]);
 
   const handleCenterAktau = () => {
     if (!mapRef.current) return;
@@ -138,6 +151,12 @@ export function TreeMap({ trees, onSelectTree, pilot }: TreeMapProps) {
             <span className="legend-dot" style={{ background: "#dc2626" }} />
             <span>Слаб.</span>
           </div>
+          {taskTreeKeys.size > 0 && (
+            <div className="legend-item">
+              <span className="legend-task-dot" />
+              <span>Задача</span>
+            </div>
+          )}
         </div>
 
         {pilot && (

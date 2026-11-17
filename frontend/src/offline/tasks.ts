@@ -65,6 +65,30 @@ export function tasksForTree(
   return result.sort((a, b) => b.created_at.localeCompare(a.created_at));
 }
 
+/** Ключ дерева, который не меняется после отправки офлайн-дерева на сервер. */
+export function treeKey(tree: Pick<Tree, "id" | "client_id">): string {
+  return tree.client_id || `id:${tree.id}`;
+}
+
+export interface OpenTaskItem {
+  tree: Tree;
+  task: CareTask;
+}
+
+/**
+ * Все невыполненные задачи по живым деревьям — список работы для бригады.
+ * Учитывает очередь телефона: задача, закрытая без сети, из списка уходит сразу.
+ */
+export function openTaskItems(trees: Tree[], serverTasks: CareTask[], ops: OfflineTaskOp[]): OpenTaskItem[] {
+  const items: OpenTaskItem[] = [];
+  for (const tree of trees) {
+    for (const task of tasksForTree(tree, serverTasks, ops)) {
+      if (task.status !== "done") items.push({ tree, task });
+    }
+  }
+  return items;
+}
+
 /** Состояние дерева, записанное при закрытии задачи без сети, сразу видно на карте. */
 export function applyPendingConditions<T extends Tree>(trees: T[], ops: OfflineTaskOp[]): T[] {
   const closes = ops.filter((op) => op.kind === "complete" && op.tree_condition);

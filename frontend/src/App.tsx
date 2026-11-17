@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { CheckCircle2, CloudDownload, Plus, Trees, Wifi, WifiOff } from "lucide-react";
+import { CheckCircle2, ClipboardList, CloudDownload, Plus, Trees, Wifi, WifiOff } from "lucide-react";
 import { fetchSpecies, fetchTasks, fetchTrees, pingServer } from "./api";
 import { AddTreeModal } from "./components/AddTreeModal";
 import { OfflinePanel } from "./components/OfflinePanel";
@@ -18,7 +18,8 @@ import {
   syncPending,
   type SyncResult,
 } from "./offline/db";
-import { applyPendingConditions, sameTree, tasksForTree } from "./offline/tasks";
+import { applyPendingConditions, openTaskItems, sameTree, tasksForTree, treeKey } from "./offline/tasks";
+import { TasksPanel } from "./components/TasksPanel";
 import type { CareTask, OfflineBundleStatus, OfflineTaskOp, SpeciesInfo, Tree } from "./types";
 import { pilotStats } from "./pilot";
 
@@ -175,6 +176,12 @@ export function App() {
 
   const pilot = useMemo(() => pilotStats(allTrees), [allTrees]);
 
+  // Список работы бригады: открытые задачи по всем деревьям, с учётом очереди телефона
+  const openItems = useMemo(() => openTaskItems(allTrees, tasks, pendingOps), [allTrees, tasks, pendingOps]);
+  const taskTreeKeys = useMemo(() => new Set(openItems.map(({ tree }) => treeKey(tree))), [openItems]);
+  const [showTasks, setShowTasks] = useState(false);
+  const [mapFocus, setMapFocus] = useState<{ lat: number; lon: number; seq: number } | null>(null);
+
   const allVisibleTrees = useMemo(() => {
     return allTrees.filter((t) => {
       if (selectedSpecies && t.species !== selectedSpecies) return false;
@@ -254,6 +261,16 @@ export function App() {
 
           <button
             type="button"
+            className="btn-secondary"
+            onClick={() => setShowTasks(true)}
+            title="Открытые задачи по всем деревьям"
+          >
+            <ClipboardList size={16} />
+            <span>Задачи{openItems.length > 0 ? ` (${openItems.length})` : ""}</span>
+          </button>
+
+          <button
+            type="button"
             className={`btn-secondary ${bundleStatus.ready ? "btn-ready" : ""}`}
             onClick={() => setShowOfflinePanel(true)}
             title="Офлайн карта и база данных"
@@ -279,7 +296,13 @@ export function App() {
 
       {/* Main Map */}
       <main className="map-wrapper">
-        <TreeMap trees={allVisibleTrees} onSelectTree={handleSelectTree} pilot={pilot} />
+        <TreeMap
+          trees={allVisibleTrees}
+          onSelectTree={handleSelectTree}
+          pilot={pilot}
+          taskTreeKeys={taskTreeKeys}
+          focus={mapFocus}
+        />
       </main>
 
       {/* Mobile Floating Action Button (FAB) */}
@@ -337,6 +360,18 @@ export function App() {
                 ? "Дерево сохранено в память телефона (офлайн)"
                 : "Паспорт дерева добавлен на карту"
             );
+          }}
+        />
+      )}
+
+      {showTasks && (
+        <TasksPanel
+          items={openItems}
+          onClose={() => setShowTasks(false)}
+          onOpenTree={(tree) => {
+            setShowTasks(false);
+            setMapFocus((prev) => ({ lat: tree.latitude, lon: tree.longitude, seq: (prev?.seq ?? 0) + 1 }));
+            setActiveTree(tree);
           }}
         />
       )}
