@@ -1,0 +1,151 @@
+<!doctype html>
+<!-- Сгенерировано из макетов (design/concepts/build.js). Страница сравнения концепций, не часть приложения. -->
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Jasylqala — концепции интерфейса</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&family=Lora:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:#E4E5E0;color:#14201A;font-family:'Onest',system-ui,-apple-system,'Segoe UI',sans-serif}
+a{color:inherit}
+.top{position:sticky;top:0;z-index:20;display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;padding:10px 20px;background:#FFFFFF;border-bottom:1px solid #D2D5CC}
+.title{margin-right:auto;display:flex;flex-direction:column;line-height:1.25;font-weight:700;font-size:16px}
+.title small{font-weight:400;font-size:12px;color:#55615A}
+.seg{display:inline-flex;flex-wrap:wrap;padding:3px;border-radius:10px;background:#EEF0EA}
+.seg[hidden]{display:none}
+.seg a{display:inline-flex;align-items:center;min-height:36px;padding:0 12px;border-radius:8px;text-decoration:none;font-size:14px;font-weight:600;color:#3B4740}
+.seg a:hover{background:#E1E5DC}
+.seg a[aria-current="true"]{background:#14201A;color:#FFFFFF}
+.back{font-size:14px;color:#55615A;text-decoration:none;padding:8px 2px}
+.back:hover{color:#14201A}
+.stage{padding:20px 20px 60px}
+.concept{min-width:0}
+.num{font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:#55615A}
+.info h2{margin:4px 0 0;font-size:22px;letter-spacing:-.01em}
+.info h2 a{text-decoration:none}
+.info h2 a:hover{text-decoration:underline}
+.idea{margin:8px 0 0;font-size:14px;line-height:1.5;color:#2E3A33}
+.meta{margin:14px 0 0;display:grid;grid-template-columns:84px 1fr;gap:6px 10px;font-size:14px;line-height:1.45}
+.meta dt{color:#55615A}
+.meta dd{margin:0}
+.pc{display:grid;gap:14px;margin-top:16px}
+.info h3{margin:0 0 4px;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:#55615A}
+.info ul{margin:0;padding-left:18px;font-size:14px;line-height:1.5}
+.more{display:inline-block;margin-top:10px;font-size:14px;font-weight:600}
+.frame{margin:0;display:flex;flex-direction:column;align-items:center;gap:8px;min-width:0}
+.frame figcaption{font-size:13px;color:#55615A}
+.shot{box-shadow:0 10px 34px rgba(20,32,26,.22);border-radius:28px;overflow:hidden}
+.desk .shot{border-radius:12px}
+.phones{display:flex;gap:28px;justify-content:center}
+
+/* ---- обзор ---- */
+body[data-view="all"] .stage{display:grid;gap:22px;align-items:start}
+body[data-view="all"][data-dev="phone"] .stage{grid-template-columns:repeat(4,minmax(0,1fr))}
+body[data-view="all"][data-dev="desk"] .stage{grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 24px}
+body[data-view="all"] .info{margin-bottom:14px}
+body[data-view="all"] .meta,body[data-view="all"] .pc{display:none}
+body[data-view="all"][data-dev="phone"] .info{min-height:var(--info-h,auto)}
+body[data-view="all"][data-dev="phone"] .idea{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+body[data-view="all"][data-dev="desk"] .idea{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+body[data-view="all"][data-dev="phone"] .desk,
+body[data-view="all"][data-dev="phone"] .ph2,
+body[data-view="all"][data-dev="desk"] .phones{display:none}
+body[data-view="all"] figcaption{display:none}
+
+/* ---- одна концепция ---- */
+body:not([data-view="all"]) .concept{display:none}
+body[data-view="q"] .concept[data-v="q"],body[data-view="g"] .concept[data-v="g"],
+body[data-view="c"] .concept[data-v="c"],body[data-view="r"] .concept[data-v="r"]{display:grid;grid-template-columns:320px minmax(0,1fr);gap:20px 36px;align-items:start}
+body:not([data-view="all"]) .info{grid-row:1 / span 2;position:sticky;top:84px}
+body:not([data-view="all"]) .info h2{font-size:30px}
+body:not([data-view="all"]) .idea{font-size:15px}
+body:not([data-view="all"]) .more{display:none}
+body:not([data-view="all"]) .phones{margin-top:24px}
+
+@media (max-width:899px){
+  .top{padding:8px 12px;position:static}
+  .title{width:100%}
+  .seg{flex-wrap:nowrap;overflow-x:auto;max-width:100%}
+  .seg a{white-space:nowrap}
+  .stage{padding:12px 12px 48px}
+  body[data-view="all"][data-dev="phone"] .stage,body[data-view="all"][data-dev="desk"] .stage{grid-template-columns:minmax(0,1fr);gap:36px}
+  body[data-view="all"] .idea{display:block!important}
+  body[data-view="q"] .concept[data-v="q"],body[data-view="g"] .concept[data-v="g"],
+  body[data-view="c"] .concept[data-v="c"],body[data-view="r"] .concept[data-v="r"]{grid-template-columns:minmax(0,1fr)}
+  body:not([data-view="all"]) .info{grid-row:auto;position:static}
+  body:not([data-view="all"]) .phones{flex-direction:column;align-items:center;margin-top:8px;order:2}
+  body:not([data-view="all"]) .desk{order:3}
+}
+
+/* ---- общие стили экранов ---- */
+/*SCREENS_CSS*/
+</style>
+</head>
+<body data-view="all" data-dev="phone">
+<header class="top">
+  <div class="title">Jasylqala · 4 концепции интерфейса<small>Макеты: кнопки не нажимаются · данные — 8 демо-деревьев из базы · ← → листать</small></div>
+  <nav class="seg" aria-label="Концепция"><a href="#all" data-go="all">Обзор</a><!--NAV--></nav>
+  <nav class="seg dev-seg" aria-label="Устройство"><a href="#all-phone" data-dev="phone">Телефон</a><a href="#all-desk" data-dev="desk">ПК</a></nav>
+  <a class="back" href="/">← К приложению</a>
+</header>
+<main class="stage"><!--BODY-->
+</main>
+<script>
+(function(){
+  var body=document.body, top=document.querySelector('.top'), root=document.documentElement;
+  var ids=[].map.call(document.querySelectorAll('.concept'),function(c){return c.dataset.v});
+  function state(){
+    var h=location.hash.slice(1);
+    if(ids.indexOf(h)>=0) return {view:h, dev:body.dataset.dev||'phone'};
+    return {view:'all', dev:h==='all-desk'?'desk':'phone'};
+  }
+  function setZoom(fr,z){var s=fr.querySelector('.shot'); if(s) s.style.zoom=Math.max(0.18,z);}
+  function fit(){
+    var wide=innerWidth>=900, view=body.dataset.view, dev=body.dataset.dev;
+    var availH=innerHeight-top.offsetHeight-56;
+    root.style.setProperty('--info-h','auto');
+    if(view==='all'){
+      var ih=0;
+      if(wide && dev==='phone'){ document.querySelectorAll('.info').forEach(function(i){ih=Math.max(ih,i.offsetHeight)}); root.style.setProperty('--info-h',ih+'px'); }
+      document.querySelectorAll('.concept').forEach(function(c){
+        var w=c.clientWidth;
+        if(dev==='phone') setZoom(c.querySelector('.ph1'), Math.min(1,w/390, wide?(availH-ih-14)/844:9));
+        else setZoom(c.querySelector('.desk'), w/1440);
+      });
+      return;
+    }
+    var c=document.querySelector('.concept[data-v="'+view+'"]'); if(!c) return;
+    var col=c.querySelector('.desk').clientWidth || c.clientWidth;
+    setZoom(c.querySelector('.desk'), Math.min(1,col/1440, wide?availH/900:9));
+    var pw=wide?(col-28)/2:c.clientWidth;
+    c.querySelectorAll('.phones .frame').forEach(function(f){ setZoom(f, Math.min(1,pw/390, wide?(availH-24)/844:9)); });
+  }
+  function go(v){ location.hash = v==='all' ? 'all-'+(body.dataset.dev||'phone') : v; }
+  function apply(){
+    var s=state();
+    body.dataset.view=s.view; body.dataset.dev=s.dev;
+    document.querySelectorAll('[data-go]').forEach(function(a){a.setAttribute('aria-current',String(a.dataset.go===s.view))});
+    document.querySelectorAll('.dev-seg a').forEach(function(a){a.setAttribute('aria-current',String(a.dataset.dev===s.dev))});
+    document.querySelector('.dev-seg').hidden = s.view!=='all';
+    document.querySelector('[data-go="all"]').href='#all-'+s.dev;
+    fit(); scrollTo(0,0);
+  }
+  addEventListener('hashchange',apply);
+  addEventListener('resize',fit);
+  addEventListener('keydown',function(e){
+    if(e.altKey||e.ctrlKey||e.metaKey||e.shiftKey) return;
+    var order=['all'].concat(ids), i=order.indexOf(body.dataset.view), n=order.length;
+    if(e.key==='ArrowRight') go(order[(i+1)%n]);
+    else if(e.key==='ArrowLeft') go(order[(i+n-1)%n]);
+  });
+  if(document.fonts&&document.fonts.ready) document.fonts.ready.then(fit);
+  apply();
+})();
+</script>
+</body>
+</html>

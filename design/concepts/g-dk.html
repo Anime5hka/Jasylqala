@@ -1,0 +1,95 @@
+<div class="scr dk col" style="background:#fff">
+  <header class="row g16" style="height:60px;flex:none;padding:0 16px;border-bottom:1px solid var(--line)">
+    <div class="row g10" style="width:288px">
+      <div style="width:36px;height:36px;border-radius:10px;background:var(--pri);color:#fff;display:flex;align-items:center;justify-content:center">[[i:tree:20]]</div>
+      <div class="col"><span class="bb">Jasylqala</span><span class="xs mut">Зелёный фонд Актау</span></div>
+    </div>
+    <div class="input" style="width:520px">[[i:search:18]]Поиск: вид, № с таблички, микрорайон</div>
+    <div class="grow"></div>
+    <span class="chip ok"><span class="ring" style="width:8px;height:8px;background:var(--good)"></span>Онлайн</span>
+    <button type="button" class="btn sm o">[[i:download:16]] Экспорт CSV</button>
+    <button type="button" class="btn sm p">[[i:plus:16:2.6]] Дерево</button>
+  </header>
+
+  <div class="grow row" style="align-items:stretch;min-height:0">
+    <aside class="col" style="width:320px;flex:none;border-right:1px solid var(--line);padding:14px 16px 0">
+      <div class="row between"><span class="sec">Фильтры</span><span class="sm" style="color:var(--pri);font-weight:600">Сбросить</span></div>
+      <div class="col" style="margin-top:8px">
+        <div class="row g10" style="height:32px"><span class="chk done" style="width:20px;height:20px;border-radius:6px">[[i:check:13:3]]</span><span class="cd g"></span><span class="grow">Хорошее</span><span class="sm mut">5</span></div>
+        <div class="row g10" style="height:32px"><span class="chk done" style="width:20px;height:20px;border-radius:6px">[[i:check:13:3]]</span><span class="cd f"></span><span class="grow">Среднее</span><span class="sm mut">2</span></div>
+        <div class="row g10" style="height:32px"><span class="chk done" style="width:20px;height:20px;border-radius:6px">[[i:check:13:3]]</span><span class="cd p"></span><span class="grow">Слабое</span><span class="sm mut">1</span></div>
+      </div>
+      <div class="row g6" style="flex-wrap:wrap;margin-top:10px">
+        <span class="chip on">Все виды</span><span class="chip">Карагач 2</span><span class="chip">Лох 1</span><span class="chip">Тамариск 1</span><span class="chip">Тополь 1</span><span class="chip">Ясень 1</span><span class="chip">Акация 1</span><span class="chip">Тутовник 1</span>
+      </div>
+      <div class="col" style="margin-top:10px">
+        <div class="row g10" style="height:32px"><span class="chk todo" style="width:20px;height:20px;border-radius:6px"></span><span class="grow">Только пилотный квартал</span></div>
+        <div class="row g10" style="height:32px"><span class="chk todo" style="width:20px;height:20px;border-radius:6px"></span><span class="grow row g6">С открытыми задачами <span class="tsk"></span></span><span class="sm mut">3</span></div>
+      </div>
+      <div class="hr" style="margin:10px -16px 0"></div>
+      <div class="row between" style="padding:10px 0 4px"><span class="b">8 деревьев</span><span class="sm mut row g4">сначала слабые [[i:chevd:14]]</span></div>
+      <div class="col">
+        <div class="row g10" style="padding:8px 10px;margin:0 -10px;border-radius:10px;background:var(--pri2)"><span class="cd p"></span><div class="grow col"><span class="b">Ясень пенсильванский</span><span class="xs mut">№ 5 · 11 мкр · 7,4 м</span></div><span class="tsk"></span></div>
+        <div class="row g10" style="padding:8px 0;border-bottom:1px solid var(--line)"><span class="cd f"></span><div class="grow col"><span class="b">Тамариск</span><span class="xs mut">№ 3 · 1 мкр · 2,8 м</span></div><span class="tsk"></span></div>
+        <div class="row g10" style="padding:8px 0;border-bottom:1px solid var(--line)"><span class="cd f"></span><div class="grow col"><span class="b">Тутовник</span><span class="xs mut">№ 7 · 12 мкр · 5,0 м</span></div></div>
+        <div class="row g10" style="padding:8px 0;border-bottom:1px solid var(--line)"><span class="cd g"></span><div class="grow col"><span class="b">Карагач</span><span class="xs mut">№ 1 · 10 мкр · 6,5 м</span></div><span class="tsk"></span></div>
+        <div class="row g10" style="padding:8px 0;border-bottom:1px solid var(--line)"><span class="cd g"></span><div class="grow col"><span class="b">Лох узколистный</span><span class="xs mut">№ 2 · Набережная · 4,2 м</span></div></div>
+        <div class="row g10" style="padding:8px 0;border-bottom:1px solid var(--line)"><span class="cd g"></span><div class="grow col"><span class="b">Тополь серебристый</span><span class="xs mut">№ 4 · 7 мкр · 11,0 м</span></div></div>
+        <div class="row g10" style="padding:8px 0;border-bottom:1px solid var(--line)"><span class="cd g"></span><div class="grow col"><span class="b">Акация белая</span><span class="xs mut">№ 6 · 14 мкр · 5,6 м</span></div></div>
+        <div class="row g10" style="padding:8px 0"><span class="cd g"></span><div class="grow col"><span class="b">Карагач</span><span class="xs mut">№ 8 · парк Акбота · 8,2 м</span></div></div>
+      </div>
+    </aside>
+
+    <section aria-label="Карта" class="grow" style="position:relative;overflow:hidden">
+      [[map:{"w":720,"h":840,"sel":5,"seed":3,"pilotLabel":true,"ms":1.1}]]
+      <div class="abs card col g8" style="right:14px;top:14px;padding:10px;width:208px;box-shadow:0 4px 14px rgba(20,32,26,.12)">
+        <div class="row" style="background:#EBEEE6;border-radius:9px;padding:3px"><span class="grow" style="text-align:center;padding:6px 0;border-radius:7px;background:#fff;font-size:13px;font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.08)">Схема</span><span class="grow sm mut" style="text-align:center">Спутник</span></div>
+        <div class="row g8 sm"><span class="chk done" style="width:18px;height:18px;border-radius:5px">[[i:check:12:3]]</span>Пилотный квартал</div>
+        <div class="row g8 sm"><span class="chk done" style="width:18px;height:18px;border-radius:5px">[[i:check:12:3]]</span>Задачи</div>
+        <div class="row g8 sm"><span class="chk todo" style="width:18px;height:18px;border-radius:5px"></span>Номера деревьев</div>
+      </div>
+      <div class="abs card" style="left:330px;top:214px;padding:6px 10px;border-radius:10px;box-shadow:0 4px 14px rgba(20,32,26,.16)"><span class="sm b">№ 5 · Ясень</span></div>
+      <div class="abs card row g12 xs" style="left:14px;bottom:14px;padding:8px 12px;border-radius:10px">
+        <span class="row g6"><span class="cd g"></span>хорошее</span><span class="row g6"><span class="cd f"></span>среднее</span><span class="row g6"><span class="cd p"></span>слабое</span><span class="row g6"><span class="tsk"></span>задача</span>
+      </div>
+      <div class="abs col g8" style="right:14px;bottom:14px">
+        <div class="card col" style="border-radius:12px;overflow:hidden"><button type="button" class="ib" aria-label="Приблизить">[[i:plus:20]]</button><div class="hr"></div><button type="button" class="ib" aria-label="Отдалить">[[i:minus:20]]</button></div>
+        <button type="button" class="ib card" aria-label="Моё местоположение">[[i:locate:20]]</button>
+      </div>
+      <div class="abs col xs" style="right:76px;bottom:20px;align-items:flex-end"><span class="b">500 м</span><span style="width:90px;height:6px;border:2px solid var(--ink);border-top:0"></span></div>
+    </section>
+
+    <aside aria-label="Паспорт дерева" class="col" style="width:400px;flex:none;border-left:1px solid var(--line);overflow:hidden">
+      <div style="position:relative;height:210px;flex:none">[[photo:{"w":400,"h":210,"v":2}]]
+        <button type="button" class="ib abs" aria-label="Закрыть" style="right:10px;top:10px;background:rgba(255,255,255,.92)">[[i:x:20]]</button>
+        <span class="chip abs" style="left:12px;bottom:12px;background:rgba(255,255,255,.92)">[[i:image:14]] 1 фото · 14.11</span>
+      </div>
+      <div class="col g12" style="padding:16px 20px">
+        <div class="col g4">
+          <span class="xs mut">№ 5 · Демо</span>
+          <h2 style="font-size:24px;font-weight:800;letter-spacing:-.01em">Ясень пенсильванский</h2>
+          <span class="mut"><span class="it">Fraxinus pennsylvanica</span> · Шаған</span>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden">
+          <div style="background:#fff;padding:9px 12px"><div class="lbl">Состояние</div><div class="b row g6"><span class="cd p"></span>Слабое</div></div>
+          <div style="background:#fff;padding:9px 12px"><div class="lbl">Высота</div><div class="b">7,4 м</div></div>
+          <div style="background:#fff;padding:9px 12px"><div class="lbl">Место</div><div class="b">11 микрорайон</div></div>
+          <div style="background:#fff;padding:9px 12px"><div class="lbl">Внесено</div><div class="b">14.11.2026</div></div>
+          <div style="background:#fff;padding:9px 12px;grid-column:span 2"><div class="lbl">Координаты</div><div class="b">43.66010, 51.15900</div></div>
+        </div>
+        <p class="sm" style="padding:10px 12px;border-radius:10px;background:#F6F1E4">Признаки засухи — нужен полив.</p>
+        <div class="row between"><span class="b">Журнал ухода</span><span class="sm mut">1 открыта</span></div>
+        <div class="row g10" style="padding:10px;border:1px solid var(--line);border-radius:12px">
+          <div class="tile t-water" style="width:36px;height:36px">[[i:drop:18]]</div>
+          <div class="grow col"><span class="b">Полив · срочно</span><span class="xs mut">создана 14.11 · фото «до» нет</span></div>
+          <button type="button" class="btn sm s">Закрыть</button>
+        </div>
+        <div class="row g8">
+          <button type="button" class="btn sm o" style="flex:1">Изменить</button>
+          <button type="button" class="btn sm o" style="flex:1">[[i:pin:16]] Перенести</button>
+          <button type="button" class="btn sm p" style="flex:1">[[i:plus:16:2.4]] Задача</button>
+        </div>
+      </div>
+    </aside>
+  </div>
+</div>
