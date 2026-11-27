@@ -39,6 +39,8 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ["**/*.{js,css,html,svg,json,png,woff2}"],
+        // Страница сравнения макетов — отдельный HTML, не подменять её приложением
+        navigateFallbackDenylist: [/^\/designs/],
         runtimeCaching: [
           {
             urlPattern: /^https:\/\/(?:[abc]\.)?tile\.openstreetmap\.org\/.*/i,
