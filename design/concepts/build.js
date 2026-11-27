@@ -1,5 +1,6 @@
-// Собирает frontend/public/designs.html из фрагментов экранов в этой папке.
-// node design/concepts/build.js frontend/public/designs.html  [--raw <dir>]  (shots.mjs — скриншоты экранов 1:1)
+// Собирает страницу сравнения дизайна: 4 концепции × 4 стиля.
+// node design/concepts/build.js frontend/public/designs.html [--raw <dir> [--style <id>]]
+//   --raw: каждый экран отдельной страницей 1:1 (для shots.mjs — скриншоты и проверка границ)
 const fs = require('fs'), path = require('path');
 const HERE = __dirname;
 const outFile = process.argv[2];
@@ -59,64 +60,52 @@ const TREES = {
   8: { fx: .240, fy: .173, c: 'g' },               // Карагач, парк Акбота
 };
 
-/* ---------- процедурная карта ---------- */
-const THEMES = {
-  light: { land: '#EDEFE8', block: '#DDE1D5', sea: '#C1D5DC', road: '#FFFFFF', park: '#D2E3C4', pilot: '#1F5135', ink: '#14201A', halo: '#FFFFFF' },
-  paper: { land: '#F0EADD', block: '#E2D9C6', sea: '#C9D9D3', road: '#FBF8F1', park: '#D9E1C3', pilot: '#4F5D2F', ink: '#2B2A24', halo: '#FBF8F1' },
-};
-const COND = { g: '#2F7D4A', f: '#C98A12', p: '#C2412D' };
+/* ---------- процедурная карта; цвета — CSS-классы m-* и mk-* из стиля ---------- */
 function rng(seed) { return () => (seed = (seed * 16807) % 2147483647) / 2147483647; }
 function map(o) {
-  const w = o.w, h = o.h, T = THEMES[o.theme || 'light'], s = o.ms || 1;
+  const w = o.w, h = o.h, s = o.ms || 1;
   const r = rng(o.seed || 7);
   const seaX = (y) => w * (0.075 + 0.03 * Math.sin((y / h) * 6.3) + 0.04 * Math.max(0, y / h - 0.75));
   let out = `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" aria-hidden="true" style="display:block">`;
-  out += `<rect width="${w}" height="${h}" fill="${T.land}"/>`;
-  // кварталы
+  out += `<rect class="m-land" width="${w}" height="${h}"/>`;
   const cell = o.cell || 34;
-  out += `<g fill="${T.block}">`;
+  out += `<g class="m-block">`;
   for (let y = 6; y < h; y += cell) for (let x = 6; x < w; x += cell) {
     if (x < seaX(y) + 14 || r() < 0.28) continue;
     const bw = 10 + r() * (cell - 16), bh = 10 + r() * (cell - 16);
     out += `<rect x="${(x + r() * 4).toFixed(1)}" y="${(y + r() * 4).toFixed(1)}" width="${bw.toFixed(1)}" height="${bh.toFixed(1)}" rx="2"/>`;
   }
   out += `</g>`;
-  // море
   let d = `M0 0H${seaX(0).toFixed(1)}`;
   for (let i = 1; i <= 24; i++) { const y = (h * i) / 24; d += `L${seaX(y).toFixed(1)} ${y.toFixed(1)}`; }
-  out += `<path d="${d}H0Z" fill="${T.sea}"/>`;
-  // дороги
+  out += `<path class="m-sea" d="${d}H0Z"/>`;
   const k = Math.max(0.7, Math.min(w, h) / 420);
   const R = [[.30, 0, .62, 1, 10], [0, .45, 1, .22, 9], [0, .80, 1, .60, 8], [.15, .12, 1, .05, 5], [.78, 0, .92, 1, 5], [.1, .6, 1, .45, 4], [.12, .93, 1, .86, 4], [.52, 0, .44, 1, 4]];
-  out += `<g stroke="${T.road}" fill="none" stroke-linecap="round">`;
+  out += `<g class="m-road" fill="none" stroke-linecap="round">`;
   for (const [a, b, c2, e, sw] of R) out += `<path d="M${a * w} ${b * h}L${c2 * w} ${e * h}" stroke-width="${(sw * k).toFixed(1)}"/>`;
   out += `</g>`;
-  // пилотный квартал (10 мкр)
   const P = [[.30, .60], [.41, .56], [.46, .67], [.36, .73]].map(([x, y]) => `${(x * w).toFixed(1)},${(y * h).toFixed(1)}`).join(' ');
-  out += `<polygon points="${P}" fill="${T.park}" stroke="${T.pilot}" stroke-width="${1.6 * k}" stroke-dasharray="${5 * k} ${3.5 * k}"/>`;
-  if (o.pilotLabel) out += `<text x="${.40 * w}" y="${.775 * h}" font-family="Onest, sans-serif" font-size="${11 * Math.min(k, 1.15)}" font-weight="700" fill="${T.pilot}" text-anchor="middle" stroke="${T.land}" stroke-width="3" paint-order="stroke">Пилот · 10 мкр</text>`;
+  out += `<polygon class="m-park" points="${P}" stroke-width="${1.6 * k}" stroke-dasharray="${5 * k} ${3.5 * k}"/>`;
+  if (o.pilotLabel) out += `<text class="m-lbl" x="${.40 * w}" y="${.775 * h}" font-size="${11 * Math.min(k, 1.15)}" font-weight="700" text-anchor="middle" stroke-width="3" paint-order="stroke" style="font-family:var(--font)">Пилот · 10 мкр</text>`;
   const P2 = (id) => [TREES[id].fx * w, TREES[id].fy * h];
-  // маршрут
   if (o.me && o.route) {
     const [mx, my] = [o.me[0] * w, o.me[1] * h], [tx, ty] = P2(o.route);
-    out += `<path d="M${mx} ${my}L${tx} ${ty}" stroke="#2563EB" stroke-width="${3 * s}" stroke-dasharray="${2 * s} ${6 * s}" stroke-linecap="round"/>`;
+    out += `<path d="M${mx} ${my}L${tx} ${ty}" style="stroke:var(--blue)" stroke-width="${3 * s}" stroke-dasharray="${2 * s} ${6 * s}" stroke-linecap="round"/>`;
   }
-  // деревья
   const only = o.only ? new Set(o.only) : null;
   for (const id of Object.keys(TREES)) {
     if (only && !only.has(+id)) continue;
-    const t = TREES[id]; const [x, y] = P2(id); const col = COND[t.c];
-    if (+id === o.sel) out += `<circle cx="${x}" cy="${y}" r="${20 * s}" fill="${T.pilot}" fill-opacity=".16" stroke="${T.pilot}" stroke-width="2"/>`;
-    if (t.task && o.tasks !== false) out += `<circle cx="${x}" cy="${y}" r="${13 * s}" fill="none" stroke="${T.ink}" stroke-width="1.6"/>`;
-    if (t.c === 'g') out += `<circle cx="${x}" cy="${y}" r="${7.5 * s}" fill="${col}" stroke="${T.halo}" stroke-width="2.5"/>`;
-    if (t.c === 'f') out += `<circle cx="${x}" cy="${y}" r="${7.5 * s}" fill="${T.halo}" stroke="${T.halo}" stroke-width="2.5"/><circle cx="${x}" cy="${y}" r="${5 * s}" fill="${T.halo}" stroke="${col}" stroke-width="${3.6 * s}"/>`;
-    if (t.c === 'p') { const q = 7.5 * s; out += `<rect x="${x - q}" y="${y - q}" width="${2 * q}" height="${2 * q}" fill="${col}" stroke="${T.halo}" stroke-width="2.5" transform="rotate(45 ${x} ${y})"/>`; }
-    if (o.nums && o.nums[id]) out += `<g><circle cx="${x + 12 * s}" cy="${y - 12 * s}" r="${8 * s}" fill="${T.ink}"/><text x="${x + 12 * s}" y="${y - 12 * s + 3.6 * s}" font-family="Onest, sans-serif" font-size="${10 * s}" font-weight="700" fill="#fff" text-anchor="middle">${o.nums[id]}</text></g>`;
+    const t = TREES[id]; const [x, y] = P2(id);
+    if (+id === o.sel) out += `<circle class="mk-sel" cx="${x}" cy="${y}" r="${20 * s}" fill-opacity=".16" stroke-width="2"/>`;
+    if (t.task && o.tasks !== false) out += `<circle class="mk-task" cx="${x}" cy="${y}" r="${13 * s}" fill="none" stroke-width="1.6"/>`;
+    if (t.c === 'g') out += `<circle class="mk g" cx="${x}" cy="${y}" r="${7.5 * s}" stroke-width="2.5"/>`;
+    if (t.c === 'f') out += `<circle class="mk f" cx="${x}" cy="${y}" r="${7.5 * s}" stroke-width="2.5"/><circle class="mk fi" cx="${x}" cy="${y}" r="${5 * s}" stroke-width="${3.6 * s}"/>`;
+    if (t.c === 'p') { const q = 7.5 * s; out += `<rect class="mk p" x="${x - q}" y="${y - q}" width="${2 * q}" height="${2 * q}" stroke-width="2.5" transform="rotate(45 ${x} ${y})"/>`; }
+    if (o.nums && o.nums[id]) out += `<g><circle class="mk-num" cx="${x + 12 * s}" cy="${y - 12 * s}" r="${8 * s}"/><text class="mk-numt" x="${x + 12 * s}" y="${y - 12 * s + 3.6 * s}" font-size="${10 * s}" font-weight="700" text-anchor="middle" style="font-family:var(--font)">${o.nums[id]}</text></g>`;
   }
-  // я
   if (o.me) {
     const [mx, my] = [o.me[0] * w, o.me[1] * h];
-    out += `<circle cx="${mx}" cy="${my}" r="${(o.acc || 22) * s}" fill="#2563EB" fill-opacity=".14" stroke="#2563EB" stroke-opacity=".35"/><circle cx="${mx}" cy="${my}" r="${6.5 * s}" fill="#2563EB" stroke="#fff" stroke-width="2.5"/>`;
+    out += `<circle cx="${mx}" cy="${my}" r="${(o.acc || 22) * s}" fill-opacity=".14" stroke-opacity=".35" style="fill:var(--blue);stroke:var(--blue)"/><circle cx="${mx}" cy="${my}" r="${6.5 * s}" stroke-width="2.5" style="fill:var(--blue);stroke:var(--m-halo)"/>`;
   }
   return out + `</svg>`;
 }
@@ -127,8 +116,8 @@ function photo(o) {
   const crowns = [['#56704A', '#6E8A5C'], ['#6F7F55', '#8A9A68'], ['#7C8A5A', '#9AA672'], ['#4E6B4F', '#668866']][v % 4];
   const cx = w * (0.5 + ((v % 3) - 1) * 0.06), base = h * 0.86, th = h * (0.5 + (v % 2) * 0.08);
   let s = `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" aria-hidden="true" style="display:block">`;
-  s += `<rect width="${w}" height="${h * 0.62}" fill="${o.dark ? '#6F8796' : '#B9CCD6'}"/><rect y="${h * 0.62}" width="${w}" height="${h * 0.38}" fill="${o.dark ? '#7D7462' : '#CDBF9F'}"/>`;
-  s += `<rect x="0" y="${h * 0.6}" width="${w}" height="${h * 0.05}" fill="${o.dark ? '#5F6A5C' : '#A9B39A'}"/>`;
+  s += `<rect width="${w}" height="${h * 0.62}" fill="#B9CCD6"/><rect y="${h * 0.62}" width="${w}" height="${h * 0.38}" fill="#CDBF9F"/>`;
+  s += `<rect x="0" y="${h * 0.6}" width="${w}" height="${h * 0.05}" fill="#A9B39A"/>`;
   s += `<path d="M${cx - w * .025} ${base}L${cx - w * .012} ${base - th * .55}L${cx + w * .012} ${base - th * .55}L${cx + w * .025} ${base}Z" fill="#5B4636"/>`;
   const R = Math.min(w, h) * (0.2 + (v % 2) * 0.03);
   s += `<ellipse cx="${cx}" cy="${base - th * .72}" rx="${R * 1.15}" ry="${R}" fill="${crowns[0]}"/>`;
@@ -138,84 +127,80 @@ function photo(o) {
   return s + `</svg>`;
 }
 
-/* ---------- подстановка токенов во фрагментах ---------- */
 function expand(src) {
   return src
     .replace(/\[\[i:([a-z]+)(?::(\d+))?(?::([\d.]+))?\]\]/g, (_, n, sz, sw) => icon(n, sz ? +sz : 20, sw ? +sw : 2))
     .replace(/\[\[map:(\{.*?\})\]\]/g, (_, j) => map(JSON.parse(j)))
     .replace(/\[\[photo:(\{.*?\})\]\]/g, (_, j) => photo(JSON.parse(j)));
 }
-const frag = (f) => {
-  const p = path.join(HERE, f);
-  if (!fs.existsSync(p)) return `<div class="scr ${f.includes('-dk') ? 'dk' : 'ph'}" style="display:flex;align-items:center;justify-content:center">нет ${f}</div>`;
-  return expand(fs.readFileSync(p, 'utf8'));
-};
+const frag = (f) => expand(fs.readFileSync(path.join(HERE, f), 'utf8'));
 
-/* ---------- концепции ---------- */
-const C = [
+/* ---------- концепции (устройство экранов) ---------- */
+const CONCEPTS = [
   { id: 'q', name: 'Смена', tag: 'Очередь работы',
-    idea: 'Приложение открывается не картой, а ответом на вопрос «что делать сейчас». Задачи отсортированы по срочности и расстоянию, каждая проводится по шагам: фото «до» → работа → фото «после» → новое состояние.',
+    idea: 'Открывается не картой, а ответом на вопрос «что делать сейчас». Задачи отсортированы по срочности и расстоянию, каждая проводится по шагам: фото «до» → работа → фото «после» → новое состояние.',
     who: 'Бригада в поле и бригадир.',
-    pc: 'Диспетчерская: доска задач по срочности, карта задач и подсказки — деревья в плохом состоянии, на которые ещё нет задачи.',
+    pc: 'Диспетчерская: доска задач по срочности, карта задач и подсказки — деревья в плохом состоянии без задачи.',
     pros: ['Ведёт по процессу — меньше пропущенных фото и забытых состояний', 'Сразу видно, сколько осталось до 300'],
-    cons: ['Карта уходит на второй план', 'На защите выглядит менее эффектно, чем карта'],
-    screens: [['q-ph1.html', 'Телефон · Смена'], ['q-ph2.html', 'Телефон · Задача по шагам']], desk: 'q-dk.html' },
+    cons: ['Карта уходит на второй план', 'На защите менее эффектно, чем карта'],
+    screens: { ph1: 'Смена', ph2: 'Задача по шагам', dk: 'Диспетчерская' } },
   { id: 'g', name: 'ГИС-панель', tag: 'Карта + список + паспорт',
-    idea: 'Классическая ГИС: фильтры со счётчиками, список деревьев и карта связаны — выбрал строку, дерево подсветилось на карте и открылся паспорт. На телефоне это карта со шторкой списка в три положения.',
+    idea: 'Классическая ГИС: фильтры со счётчиками, список и карта связаны — выбрал строку, дерево подсветилось и открылся паспорт. На телефоне — карта со шторкой списка.',
     who: 'Акимат, озеленители, жюри — все, кто смотрит на фонд целиком.',
     pc: 'Три колонки: фильтры и список, карта со слоями, паспорт выбранного дерева. Поиск по номеру с таблички, выгрузка CSV.',
-    pros: ['Всё на одном экране, ничего не спрятано', 'Знакомый для госзаказчика формат, хорошо масштабируется на тысячи деревьев'],
-    cons: ['На телефоне плотнее и сложнее, чем остальные', 'Внесение дерева — одна из многих кнопок, а не главный сценарий'],
-    screens: [['g-ph1.html', 'Телефон · Карта со шторкой'], ['g-ph2.html', 'Телефон · Поиск и список']], desk: 'g-dk.html' },
+    pros: ['Всё на одном экране, ничего не спрятано', 'Привычно для госзаказчика, масштабируется на тысячи деревьев'],
+    cons: ['На телефоне плотнее остальных', 'Внесение дерева — одна из многих кнопок'],
+    screens: { ph1: 'Карта со шторкой', ph2: 'Поиск и список', dk: 'Три колонки' } },
   { id: 'c', name: 'Сначала камера', tag: 'Внести дерево за 2 касания',
-    idea: 'Внести 300 деревьев — основная работа пилота, поэтому приложение открывается камерой. Пока целишься, уточняется GPS; после снимка Pl@ntNet предлагает вид, остаётся проверить высоту и состояние и нажать «Сохранить и следующее».',
+    idea: 'Внести 300 деревьев — основная работа пилота, поэтому открывается камера. Пока целишься, уточняется GPS; после снимка Pl@ntNet предлагает вид, остаётся проверить высоту и состояние.',
     who: 'Бригада на этапе инвентаризации.',
-    pc: 'Проверка снимков: сетка всех фото, неуверенные определения вида наверху, подтверждённый вид сразу становится примером для обучения своей модели.',
-    pros: ['Самое быстрое внесение деревьев', 'Попутно собирается проверенный датасет для своей модели (план из PLAN.md)'],
-    cons: ['Уход за деревьями уходит на второй план', 'Живая камера в браузере (getUserMedia) капризнее на старых Android, чем обычный выбор фото'],
-    screens: [['c-ph1.html', 'Телефон · Видоискатель'], ['c-ph2.html', 'Телефон · Подтверждение']], desk: 'c-dk.html' },
+    pc: 'Проверка снимков: неуверенные определения вида наверху, подтверждённый вид становится примером для обучения своей модели.',
+    pros: ['Самое быстрое внесение деревьев', 'Попутно собирается датасет для своей модели (план из PLAN.md)'],
+    cons: ['Уход за деревьями на втором плане', 'Живая камера в браузере капризнее на старых Android'],
+    screens: { ph1: 'Видоискатель', ph2: 'Подтверждение', dk: 'Проверка снимков' } },
   { id: 'r', name: 'Публичный реестр', tag: 'Сайт для города + QR',
-    idea: 'Публичное лицо проекта. На дереве табличка с QR — горожанин сканирует и видит паспорт: вид на трёх языках, состояние, историю ухода, может сообщить о проблеме. Рабочие инструменты бригады — после входа.',
+    idea: 'Публичное лицо проекта. На дереве табличка с QR — горожанин видит паспорт: вид на трёх языках, состояние, историю ухода, может сообщить о проблеме. Инструменты бригады — после входа.',
     who: 'Горожане, жюри, акимат.',
     pc: 'Главная: фонд в цифрах, карта, каталог видов на русском, казахском и латыни, поиск по номеру с таблички.',
-    pros: ['Сильнее всего на защите — понятная польза для города', 'QR-таблички — естественное продолжение «паспорта дерева»'],
-    cons: ['Нужны вход для бригады и модерация сообщений от горожан', 'Больше всего работы'],
-    screens: [['r-ph1.html', 'Телефон · Паспорт по QR'], ['r-ph2.html', 'Телефон · Главная']], desk: 'r-dk.html' },
+    pros: ['Сильнее всего на защите — понятная польза для города', 'QR-таблички продолжают идею «паспорта дерева»'],
+    cons: ['Нужны вход для бригады и модерация сообщений', 'Больше всего работы'],
+    screens: { ph1: 'Паспорт по QR', ph2: 'Главная', dk: 'Главная' } },
 ];
 
-const li = (xs) => xs.map((x) => `<li>${x}</li>`).join('');
+/* ---------- стили (внешний вид) ---------- */
+const STYLES = [
+  { id: 'soft', name: 'Мягкий', desc: 'Спокойный современный интерфейс: мягкие карточки, тонкие линии, зелёный акцент. Безопасный выбор, ничего не отвлекает.',
+    traits: ['Шрифт Onest', 'Скругления 14 px', 'Тонкие линии, без теней'], sw: ['#F4F5F1', '#FFFFFF', '#1F5135', '#F2C14E'], font: "'Onest'" },
+  { id: 'contrast', name: 'Контраст', desc: 'Для работы на солнце: чёрные рамки 2 px, жёлтая главная кнопка, широкий шрифт заголовков, подписи капсом. Читается даже на ярком свету.',
+    traits: ['Unbounded + Golos', 'Рамки 2 px, углы 8 px', 'Чёрный + жёлтый'], sw: ['#FFFFFF', '#0B0B0B', '#FFD400', '#D62F1F'], font: "'Unbounded'" },
+  { id: 'night', name: 'Ночь', desc: 'Тёмная тема: карта уходит в фон, маркеры светятся, цифры и подписи моноширинным шрифтом. Эффектно на защите, на солнце читается хуже.',
+    traits: ['Manrope + JetBrains Mono', 'Скругления 18 px, свечение', 'Бирюзовый на тёмном'], sw: ['#0D1413', '#151F1D', '#2DD4BF', '#FB7185'], font: "'Manrope'" },
+  { id: 'herb', name: 'Гербарий', desc: 'Бумага и засечки: паспорт как музейная этикетка. Тонкие пунктирные линии, почти прямые углы, оливковый и терракота.',
+    traits: ['Lora + Golos', 'Углы 4 px, пунктир', 'Олива и терракота'], sw: ['#F3EEE2', '#FBF8F1', '#4F5D2F', '#B5552D'], font: "'Lora'" },
+];
+
+const SCREEN_KEYS = ['ph1', 'ph2', 'dk'];
 const shared = fs.readFileSync(path.join(HERE, 'screens.css'), 'utf8');
-const body = C.map((c, i) => `
-<article class="concept" data-v="${c.id}" aria-labelledby="h-${c.id}">
-  <div class="info">
-    <div class="num">${i + 1} / 4 · ${c.tag}</div>
-    <h2 id="h-${c.id}"><a href="#${c.id}">${c.name}</a></h2>
-    <p class="idea">${c.idea}</p>
-    <dl class="meta"><dt>Для кого</dt><dd>${c.who}</dd><dt>На ПК</dt><dd>${c.pc}</dd></dl>
-    <div class="pc"><div><h3>Плюсы</h3><ul>${li(c.pros)}</ul></div><div><h3>Минусы</h3><ul>${li(c.cons)}</ul></div></div>
-    <a class="more" href="#${c.id}">Открыть концепцию →</a>
-  </div>
-  <figure class="frame desk"><div class="fit"><div class="shot" inert>${frag(c.desk)}</div></div><figcaption>ПК · 1440 × 900</figcaption></figure>
-  <div class="phones">${c.screens.map(([f, cap], k) => `
-    <figure class="frame ph${k + 1}"><div class="fit"><div class="shot" inert>${frag(f)}</div></div><figcaption>${cap}</figcaption></figure>`).join('')}
-  </div>
-</article>`).join('');
+const templates = CONCEPTS.flatMap((c) => SCREEN_KEYS.map((k) => `<template id="t-${c.id}-${k}">${frag(`${c.id}-${k}.html`)}</template>`)).join('\n');
+const data = JSON.stringify({ concepts: CONCEPTS.map(({ screens, ...c }) => ({ ...c, screens })), styles: STYLES }).replace(/</g, '\\u003c');
 
 const shell = fs.readFileSync(path.join(HERE, 'shell.html'), 'utf8');
 const out = shell
   .replace('/*SCREENS_CSS*/', shared)
-  .replace('<!--NAV-->', C.map((c, i) => `<a href="#${c.id}" data-go="${c.id}">${i + 1}. ${c.name}</a>`).join(''))
-  .replace('<!--BODY-->', body);
+  .replace('<!--TEMPLATES-->', templates)
+  .replace('/*DATA*/', data);
 fs.writeFileSync(outFile, out);
 console.log('wrote', outFile, (out.length / 1024).toFixed(0) + ' KB');
 
-// --raw <dir>: каждый экран отдельной страницей 1:1 (для проверки скриншотами)
 const ri = process.argv.indexOf('--raw');
 if (ri > 0) {
   const rawDir = process.argv[ri + 1];
+  const si = process.argv.indexOf('--style');
+  const st = si > 0 ? process.argv[si + 1] : 'soft';
   fs.mkdirSync(rawDir, { recursive: true });
   const head = shell.split('<style>')[0].replace(/<title>.*<\/title>/, '');
-  for (const c of C) for (const f of [c.desk, ...c.screens.map((s) => s[0])]) {
-    fs.writeFileSync(path.join(rawDir, f), `${head}<style>body{margin:0}${shared}</style></head><body>${frag(f)}</body></html>`);
+  for (const c of CONCEPTS) for (const k of SCREEN_KEYS) {
+    const f = `${c.id}-${k}.html`;
+    fs.writeFileSync(path.join(rawDir, f), `${head}<style>body{margin:0}${shared}</style></head><body><div class="st-${st}">${frag(f)}</div></body></html>`);
   }
 }

@@ -1,150 +1,231 @@
 <!doctype html>
-<!-- Сгенерировано из макетов (design/concepts/build.js). Страница сравнения концепций, не часть приложения. -->
+<!-- Сгенерировано: node design/concepts/build.js. Страница сравнения дизайна, не часть приложения. -->
 <html lang="ru">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Jasylqala — концепции интерфейса</title>
+<title>Jasylqala — сравнение дизайна</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&family=Lora:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&family=Golos+Text:wght@400;500;600;700&family=Unbounded:wght@500;600;700&family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&family=Lora:ital,wght@0,500;0,600;1,500;1,600&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box}
-html{scroll-behavior:smooth}
-body{margin:0;background:#E4E5E0;color:#14201A;font-family:'Onest',system-ui,-apple-system,'Segoe UI',sans-serif}
+body{margin:0;background:#E7E8E3;color:#151A17;font-family:'Onest',system-ui,-apple-system,'Segoe UI',sans-serif}
 a{color:inherit}
-.top{position:sticky;top:0;z-index:20;display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;padding:10px 20px;background:#FFFFFF;border-bottom:1px solid #D2D5CC}
-.title{margin-right:auto;display:flex;flex-direction:column;line-height:1.25;font-weight:700;font-size:16px}
-.title small{font-weight:400;font-size:12px;color:#55615A}
-.seg{display:inline-flex;flex-wrap:wrap;padding:3px;border-radius:10px;background:#EEF0EA}
-.seg[hidden]{display:none}
-.seg a{display:inline-flex;align-items:center;min-height:36px;padding:0 12px;border-radius:8px;text-decoration:none;font-size:14px;font-weight:600;color:#3B4740}
-.seg a:hover{background:#E1E5DC}
-.seg a[aria-current="true"]{background:#14201A;color:#FFFFFF}
-.back{font-size:14px;color:#55615A;text-decoration:none;padding:8px 2px}
-.back:hover{color:#14201A}
-.stage{padding:20px 20px 60px}
-.concept{min-width:0}
-.num{font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:#55615A}
-.info h2{margin:4px 0 0;font-size:22px;letter-spacing:-.01em}
-.info h2 a{text-decoration:none}
-.info h2 a:hover{text-decoration:underline}
-.idea{margin:8px 0 0;font-size:14px;line-height:1.5;color:#2E3A33}
-.meta{margin:14px 0 0;display:grid;grid-template-columns:84px 1fr;gap:6px 10px;font-size:14px;line-height:1.45}
-.meta dt{color:#55615A}
-.meta dd{margin:0}
-.pc{display:grid;gap:14px;margin-top:16px}
-.info h3{margin:0 0 4px;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:#55615A}
-.info ul{margin:0;padding-left:18px;font-size:14px;line-height:1.5}
-.more{display:inline-block;margin-top:10px;font-size:14px;font-weight:600}
+.top{position:sticky;top:0;z-index:20;background:#FFFFFF;border-bottom:1px solid #D3D6CF}
+.bar1{display:flex;align-items:center;gap:16px;padding:8px 22px 0}
+.top-in{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;padding:8px 22px 10px}
+.brand{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 12px;margin-right:auto}
+.brand b{font-size:16px}
+.brand span{font-size:12px;color:#5A635D}
+.ctl{display:flex;align-items:center;gap:8px}
+.ctl[hidden]{display:none}
+.ctl>label,.ctl>.lab{font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:#5A635D}
+.seg{display:inline-flex;padding:3px;border-radius:11px;background:#EEF0EA;gap:2px}
+.seg button{font:inherit;border:0;background:none;cursor:pointer;display:inline-flex;align-items:center;gap:7px;min-height:36px;padding:0 12px;border-radius:8px;font-size:14px;font-weight:600;color:#36403A;white-space:nowrap}
+.seg button:hover{background:#E1E5DC}
+.seg button[aria-pressed="true"]{background:#151A17;color:#FFFFFF}
+.seg button:focus-visible{outline:2px solid #2563EB;outline-offset:2px}
+.sw{display:inline-flex;border-radius:5px;overflow:hidden;box-shadow:0 0 0 1px rgba(0,0,0,.18)}
+.sw i{display:block;width:8px;height:16px}
+.back{font-size:14px;color:#5A635D;text-decoration:none;padding:8px 0;align-self:center;white-space:nowrap}
+.back:hover{color:#151A17}
+.now{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding:9px 22px;border-top:1px solid #ECEEE8;background:#FAFAF7;font-size:14px;color:#36403A}
+.now b{color:#151A17}
+.now .keys{margin-left:auto;font-size:12px;color:#6B746E}
+kbd{font:inherit;font-size:11px;padding:1px 6px;border:1px solid #CBD0C8;border-bottom-width:2px;border-radius:5px;background:#fff}
+
+.stage{padding:22px 22px 70px}
+.cols{display:grid;gap:22px;align-items:start}
+.cols.c4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.cols.c2{grid-template-columns:repeat(2,minmax(0,1fr));gap:30px 26px}
+.col-h{display:flex;flex-direction:column;gap:6px;margin-bottom:14px;min-height:var(--h,auto)}
+.col-h .k{font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:#5A635D}
+.col-h .hrow{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.col-h h2{margin:0;font-size:21px;letter-spacing:-.01em;display:flex;align-items:center;gap:10px}
+.col-h p{margin:0;font-size:14px;line-height:1.45;color:#36403A;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.col-h .traits{display:flex;flex-wrap:wrap;gap:5px}
+.col-h .traits span{font-size:12px;padding:3px 8px;border-radius:999px;background:#fff;border:1px solid #D9DCD4;color:#36403A}
+.col-h .open{font-size:14px;font-weight:700;text-decoration:none;color:#1F5135;align-self:flex-start;padding:4px 0}
+.col-h .open:hover{text-decoration:underline}
 .frame{margin:0;display:flex;flex-direction:column;align-items:center;gap:8px;min-width:0}
-.frame figcaption{font-size:13px;color:#55615A}
-.shot{box-shadow:0 10px 34px rgba(20,32,26,.22);border-radius:28px;overflow:hidden}
-.desk .shot{border-radius:12px}
-.phones{display:flex;gap:28px;justify-content:center}
+.frame figcaption{font-size:13px;color:#5A635D}
+.shot{box-shadow:0 10px 34px rgba(20,32,26,.22);border-radius:28px;overflow:hidden;line-height:0}
+.shot.is-dk{border-radius:12px}
 
-/* ---- обзор ---- */
-body[data-view="all"] .stage{display:grid;gap:22px;align-items:start}
-body[data-view="all"][data-dev="phone"] .stage{grid-template-columns:repeat(4,minmax(0,1fr))}
-body[data-view="all"][data-dev="desk"] .stage{grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 24px}
-body[data-view="all"] .info{margin-bottom:14px}
-body[data-view="all"] .meta,body[data-view="all"] .pc{display:none}
-body[data-view="all"][data-dev="phone"] .info{min-height:var(--info-h,auto)}
-body[data-view="all"][data-dev="phone"] .idea{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
-body[data-view="all"][data-dev="desk"] .idea{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-body[data-view="all"][data-dev="phone"] .desk,
-body[data-view="all"][data-dev="phone"] .ph2,
-body[data-view="all"][data-dev="desk"] .phones{display:none}
-body[data-view="all"] figcaption{display:none}
-
-/* ---- одна концепция ---- */
-body:not([data-view="all"]) .concept{display:none}
-body[data-view="q"] .concept[data-v="q"],body[data-view="g"] .concept[data-v="g"],
-body[data-view="c"] .concept[data-v="c"],body[data-view="r"] .concept[data-v="r"]{display:grid;grid-template-columns:320px minmax(0,1fr);gap:20px 36px;align-items:start}
-body:not([data-view="all"]) .info{grid-row:1 / span 2;position:sticky;top:84px}
-body:not([data-view="all"]) .info h2{font-size:30px}
-body:not([data-view="all"]) .idea{font-size:15px}
-body:not([data-view="all"]) .more{display:none}
-body:not([data-view="all"]) .phones{margin-top:24px}
+.pair{display:grid;grid-template-columns:330px minmax(0,1fr);gap:24px 38px;align-items:start}
+.pair .side{position:sticky;top:var(--top,140px);display:flex;flex-direction:column;gap:22px}
+.blk{display:flex;flex-direction:column;gap:8px}
+.blk .k{font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:#5A635D}
+.blk h2{margin:0;font-size:28px;letter-spacing:-.01em;display:flex;align-items:center;gap:10px}
+.blk p{margin:0;font-size:15px;line-height:1.5;color:#2E3833}
+.blk dl{margin:4px 0 0;display:grid;grid-template-columns:80px 1fr;gap:6px 10px;font-size:14px;line-height:1.45}
+.blk dt{color:#5A635D}.blk dd{margin:0}
+.blk h3{margin:8px 0 2px;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:#5A635D}
+.blk ul{margin:0;padding-left:18px;font-size:14px;line-height:1.5}
+.blk+.blk{padding-top:18px;border-top:1px solid #D3D6CF}
+.phones{display:flex;gap:28px;justify-content:center;margin-top:26px}
 
 @media (max-width:899px){
-  .top{padding:8px 12px;position:static}
-  .title{width:100%}
-  .seg{flex-wrap:nowrap;overflow-x:auto;max-width:100%}
-  .seg a{white-space:nowrap}
-  .stage{padding:12px 12px 48px}
-  body[data-view="all"][data-dev="phone"] .stage,body[data-view="all"][data-dev="desk"] .stage{grid-template-columns:minmax(0,1fr);gap:36px}
-  body[data-view="all"] .idea{display:block!important}
-  body[data-view="q"] .concept[data-v="q"],body[data-view="g"] .concept[data-v="g"],
-  body[data-view="c"] .concept[data-v="c"],body[data-view="r"] .concept[data-v="r"]{grid-template-columns:minmax(0,1fr)}
-  body:not([data-view="all"]) .info{grid-row:auto;position:static}
-  body:not([data-view="all"]) .phones{flex-direction:column;align-items:center;margin-top:8px;order:2}
-  body:not([data-view="all"]) .desk{order:3}
+  .top{position:static}
+  .top-in{padding:10px 12px;gap:10px}
+  .brand{width:100%}
+  .seg{max-width:100%;overflow-x:auto}
+  .now{padding:8px 12px}.now .keys{display:none}
+  .stage{padding:14px 12px 50px}
+  .cols.c4,.cols.c2{grid-template-columns:minmax(0,1fr);gap:40px}
+  .col-h{min-height:0}
+  .pair{grid-template-columns:minmax(0,1fr)}
+  .pair .side{position:static}
+  .phones{flex-direction:column;align-items:center}
 }
 
-/* ---- общие стили экранов ---- */
+/* ---- стили экранов ---- */
 /*SCREENS_CSS*/
 </style>
 </head>
-<body data-view="all" data-dev="phone">
-<header class="top">
-  <div class="title">Jasylqala · 4 концепции интерфейса<small>Макеты: кнопки не нажимаются · данные — 8 демо-деревьев из базы · ← → листать</small></div>
-  <nav class="seg" aria-label="Концепция"><a href="#all" data-go="all">Обзор</a><!--NAV--></nav>
-  <nav class="seg dev-seg" aria-label="Устройство"><a href="#all-phone" data-dev="phone">Телефон</a><a href="#all-desk" data-dev="desk">ПК</a></nav>
-  <a class="back" href="/">← К приложению</a>
+<body>
+<header class="top" id="top">
+  <div class="bar1">
+    <div class="brand"><b>Jasylqala · сравнение дизайна</b><span>Концепция — как устроены экраны. Стиль — как они выглядят. Выбираются отдельно.</span></div>
+    <a class="back" href="/">← К приложению</a>
+  </div>
+  <div class="top-in">
+    <div class="ctl"><span class="lab" id="l-mode">Сравнить</span><div class="seg" role="group" aria-labelledby="l-mode" id="c-mode"></div></div>
+    <div class="ctl" id="w-concept"><span class="lab" id="l-concept">Концепция</span><div class="seg" role="group" aria-labelledby="l-concept" id="c-concept"></div></div>
+    <div class="ctl" id="w-style"><span class="lab" id="l-style">Стиль</span><div class="seg" role="group" aria-labelledby="l-style" id="c-style"></div></div>
+    <div class="ctl" id="w-screen"><span class="lab" id="l-screen">Экран</span><div class="seg" role="group" aria-labelledby="l-screen" id="c-screen"></div></div>
+  </div>
+  <div class="now" aria-live="polite"><span id="now"></span><span class="keys"><kbd>←</kbd> <kbd>→</kbd> <span id="keys-what">листать</span></span></div>
 </header>
-<main class="stage"><!--BODY-->
-</main>
+<main class="stage" id="stage"></main>
+<!--TEMPLATES-->
 <script>
 (function(){
-  var body=document.body, top=document.querySelector('.top'), root=document.documentElement;
-  var ids=[].map.call(document.querySelectorAll('.concept'),function(c){return c.dataset.v});
-  function state(){
-    var h=location.hash.slice(1);
-    if(ids.indexOf(h)>=0) return {view:h, dev:body.dataset.dev||'phone'};
-    return {view:'all', dev:h==='all-desk'?'desk':'phone'};
+  var D = /*DATA*/;
+  var C = D.concepts, S = D.styles;
+  var MODES = [['concepts','Концепции рядом'],['styles','Стили рядом'],['pair','Одна пара целиком']];
+  var SCR = [['ph1','Телефон · главный'],['ph2','Телефон · второй'],['dk','ПК']];
+  var st = {mode:'concepts', c:'q', s:'soft', scr:'ph1'};
+  var stage = document.getElementById('stage'), top = document.getElementById('top');
+  function byId(a,id){ for(var i=0;i<a.length;i++) if(a[i].id===id) return a[i]; return a[0]; }
+  function esc(t){ var d=document.createElement('div'); d.textContent=t; return d.innerHTML; }
+  function swatch(s){ return '<span class="sw" aria-hidden="true">'+s.sw.map(function(c){return '<i style="background:'+c+'"></i>'}).join('')+'</span>'; }
+  function href(o){ var x={mode:st.mode,c:st.c,s:st.s,scr:st.scr}; for(var k in o) x[k]=o[k]; return '#mode='+x.mode+'&c='+x.c+'&s='+x.s+'&scr='+x.scr; }
+  function go(o){ location.hash = href(o).slice(1); }
+  function read(){
+    var p = new URLSearchParams(location.hash.slice(1));
+    st.mode = ['concepts','styles','pair'].indexOf(p.get('mode'))>=0 ? p.get('mode') : 'concepts';
+    st.c = byId(C, p.get('c')).id; st.s = byId(S, p.get('s')).id;
+    st.scr = ['ph1','ph2','dk'].indexOf(p.get('scr'))>=0 ? p.get('scr') : 'ph1';
   }
-  function setZoom(fr,z){var s=fr.querySelector('.shot'); if(s) s.style.zoom=Math.max(0.18,z);}
-  function fit(){
-    var wide=innerWidth>=900, view=body.dataset.view, dev=body.dataset.dev;
-    var availH=innerHeight-top.offsetHeight-56;
-    root.style.setProperty('--info-h','auto');
-    if(view==='all'){
-      var ih=0;
-      if(wide && dev==='phone'){ document.querySelectorAll('.info').forEach(function(i){ih=Math.max(ih,i.offsetHeight)}); root.style.setProperty('--info-h',ih+'px'); }
-      document.querySelectorAll('.concept').forEach(function(c){
-        var w=c.clientWidth;
-        if(dev==='phone') setZoom(c.querySelector('.ph1'), Math.min(1,w/390, wide?(availH-ih-14)/844:9));
-        else setZoom(c.querySelector('.desk'), w/1440);
+  function seg(id, items, cur, key){
+    var el = document.getElementById(id); el.innerHTML='';
+    items.forEach(function(it){
+      var b=document.createElement('button'); b.type='button';
+      b.innerHTML = it.html; b.setAttribute('aria-pressed', String(it.v===cur));
+      b.addEventListener('click', function(){ var o={}; o[key]=it.v; go(o); });
+      el.appendChild(b);
+    });
+  }
+  function shot(c, s, k){
+    var fig=document.createElement('figure'); fig.className='frame';
+    var wrap=document.createElement('div'); wrap.className='shot st-'+s+(k==='dk'?' is-dk':''); wrap.inert=true;
+    wrap.dataset.k=k;
+    wrap.appendChild(document.getElementById('t-'+c+'-'+k).content.cloneNode(true));
+    fig.appendChild(wrap);
+    return fig;
+  }
+  function cap(fig, t){ var f=document.createElement('figcaption'); f.textContent=t; fig.appendChild(f); return fig; }
+  function screenName(c,k){ return (k==='dk'?'ПК':'Телефон')+' · '+c.screens[k]; }
+
+  function render(){
+    var c=byId(C,st.c), s=byId(S,st.s);
+    seg('c-mode', MODES.map(function(m){return {v:m[0],html:m[1]}}), st.mode, 'mode');
+    seg('c-concept', C.map(function(x,i){return {v:x.id,html:(i+1)+'. '+esc(x.name)}}), st.c, 'c');
+    seg('c-style', S.map(function(x){return {v:x.id,html:swatch(x)+esc(x.name)}}), st.s, 's');
+    seg('c-screen', SCR.map(function(x){return {v:x[0],html:x[1]}}), st.scr, 'scr');
+    document.getElementById('w-concept').hidden = st.mode==='concepts';
+    document.getElementById('w-style').hidden = st.mode==='styles';
+    document.getElementById('w-screen').hidden = st.mode==='pair';
+    var now=document.getElementById('now'), kw=document.getElementById('keys-what');
+    var scrTxt = {ph1:'главный экран телефона', ph2:'второй экран телефона', dk:'экран ПК'}[st.scr];
+    stage.innerHTML='';
+    if(st.mode==='concepts'){
+      now.innerHTML='Сейчас: <b>4 концепции</b> в стиле <b>«'+esc(s.name)+'»</b>, '+scrTxt+'. Сравните, как устроены экраны; стиль меняется сверху.';
+      kw.textContent='другой стиль';
+      var g=document.createElement('div'); g.className='cols '+(st.scr==='dk'?'c2':'c4');
+      C.forEach(function(x,i){
+        var col=document.createElement('section'); col.setAttribute('aria-label',x.name);
+        col.innerHTML='<div class="col-h"><span class="k">Концепция '+(i+1)+' · '+esc(x.tag)+'</span><div class="hrow"><h2>'+esc(x.name)+'</h2><a class="open" href="'+href({mode:'pair',c:x.id})+'">Целиком →</a></div><p title="'+esc(x.idea)+'">'+esc(x.idea)+'</p></div>';
+        col.appendChild(cap(shot(x.id,st.s,st.scr), screenName(x,st.scr)));
+        g.appendChild(col);
       });
+      stage.appendChild(g);
+    } else if(st.mode==='styles'){
+      now.innerHTML='Сейчас: концепция <b>«'+esc(c.name)+'»</b> в <b>4 стилях</b>, '+scrTxt+'. Устройство одно и то же — сравните только внешний вид.';
+      kw.textContent='другая концепция';
+      var g2=document.createElement('div'); g2.className='cols '+(st.scr==='dk'?'c2':'c4');
+      S.forEach(function(x){
+        var col=document.createElement('section'); col.setAttribute('aria-label','Стиль '+x.name);
+        col.innerHTML='<div class="col-h"><div class="hrow"><h2>'+swatch(x)+esc(x.name)+'</h2><a class="open" href="'+href({mode:'pair',s:x.id})+'">Целиком →</a></div><div class="traits">'+x.traits.map(function(t){return '<span>'+esc(t)+'</span>'}).join('')+'</div><p title="'+esc(x.desc)+'">'+esc(x.desc)+'</p></div>';
+        col.appendChild(cap(shot(st.c,x.id,st.scr), screenName(c,st.scr)));
+        g2.appendChild(col);
+      });
+      stage.appendChild(g2);
+    } else {
+      now.innerHTML='Сейчас: концепция <b>«'+esc(c.name)+'»</b> в стиле <b>«'+esc(s.name)+'»</b> — все три экрана.';
+      kw.textContent='другой стиль';
+      var p=document.createElement('div'); p.className='pair';
+      var li=function(a){return a.map(function(t){return '<li>'+esc(t)+'</li>'}).join('')};
+      var side=document.createElement('aside'); side.className='side';
+      side.innerHTML='<div class="blk"><span class="k">Концепция · '+esc(c.tag)+'</span><h2>'+esc(c.name)+'</h2><p>'+esc(c.idea)+'</p><dl><dt>Для кого</dt><dd>'+esc(c.who)+'</dd><dt>На ПК</dt><dd>'+esc(c.pc)+'</dd></dl><h3>Плюсы</h3><ul>'+li(c.pros)+'</ul><h3>Минусы</h3><ul>'+li(c.cons)+'</ul></div>'
+        +'<div class="blk"><span class="k">Стиль</span><h2>'+swatch(s)+esc(s.name)+'</h2><p>'+esc(s.desc)+'</p><div class="col-h" style="margin:0"><div class="traits">'+s.traits.map(function(t){return '<span>'+esc(t)+'</span>'}).join('')+'</div></div></div>';
+      var main=document.createElement('div'); main.className='pair-main';
+      main.appendChild(cap(shot(c.id,s.id,'dk'), screenName(c,'dk')));
+      var ph=document.createElement('div'); ph.className='phones';
+      ph.appendChild(cap(shot(c.id,s.id,'ph1'), screenName(c,'ph1')));
+      ph.appendChild(cap(shot(c.id,s.id,'ph2'), screenName(c,'ph2')));
+      main.appendChild(ph);
+      p.appendChild(side); p.appendChild(main); stage.appendChild(p);
+    }
+    fit();
+  }
+
+  function zoom(el,z){ el.style.zoom = Math.max(0.16, z); }
+  function fit(){
+    var wide = innerWidth>=900, topH = top.offsetHeight, availH = innerHeight - topH - 60;
+    document.documentElement.style.setProperty('--top', (topH+16)+'px');
+    if(st.mode==='pair'){
+      var m=stage.querySelector('.pair-main'); if(!m) return;
+      var w=m.clientWidth;
+      zoom(m.querySelector('.shot.is-dk'), Math.min(1, w/1440, wide?availH/900:9));
+      var pw = wide ? (w-28)/2 : w;
+      m.querySelectorAll('.phones .shot').forEach(function(s){ zoom(s, Math.min(1, pw/390, wide?(availH-10)/844:9)); });
       return;
     }
-    var c=document.querySelector('.concept[data-v="'+view+'"]'); if(!c) return;
-    var col=c.querySelector('.desk').clientWidth || c.clientWidth;
-    setZoom(c.querySelector('.desk'), Math.min(1,col/1440, wide?availH/900:9));
-    var pw=wide?(col-28)/2:c.clientWidth;
-    c.querySelectorAll('.phones .frame').forEach(function(f){ setZoom(f, Math.min(1,pw/390, wide?(availH-24)/844:9)); });
+    var heads=[].slice.call(stage.querySelectorAll('.col-h')), hh=0;
+    heads.forEach(function(h){ h.style.setProperty('--h','auto'); });
+    if(wide && st.scr!=='dk'){ heads.forEach(function(h){ hh=Math.max(hh,h.offsetHeight); }); heads.forEach(function(h){ h.style.setProperty('--h',hh+'px'); }); }
+    stage.querySelectorAll('.cols>section').forEach(function(col){
+      var s=col.querySelector('.shot'), w=col.clientWidth;
+      if(st.scr==='dk') zoom(s, Math.min(1, w/1440));
+      else zoom(s, Math.min(1, w/390, wide ? (availH-hh-14-24)/844 : 9));
+    });
   }
-  function go(v){ location.hash = v==='all' ? 'all-'+(body.dataset.dev||'phone') : v; }
-  function apply(){
-    var s=state();
-    body.dataset.view=s.view; body.dataset.dev=s.dev;
-    document.querySelectorAll('[data-go]').forEach(function(a){a.setAttribute('aria-current',String(a.dataset.go===s.view))});
-    document.querySelectorAll('.dev-seg a').forEach(function(a){a.setAttribute('aria-current',String(a.dataset.dev===s.dev))});
-    document.querySelector('.dev-seg').hidden = s.view!=='all';
-    document.querySelector('[data-go="all"]').href='#all-'+s.dev;
-    fit(); scrollTo(0,0);
+  function cycle(d){
+    var key = st.mode==='styles' ? 'c' : 's', arr = key==='c' ? C : S;
+    var i = arr.findIndex(function(x){return x.id===st[key]}), o={}; o[key]=arr[(i+d+arr.length)%arr.length].id; go(o);
   }
-  addEventListener('hashchange',apply);
-  addEventListener('resize',fit);
-  addEventListener('keydown',function(e){
+  addEventListener('hashchange', function(){ read(); render(); });
+  addEventListener('resize', fit);
+  addEventListener('keydown', function(e){
     if(e.altKey||e.ctrlKey||e.metaKey||e.shiftKey) return;
-    var order=['all'].concat(ids), i=order.indexOf(body.dataset.view), n=order.length;
-    if(e.key==='ArrowRight') go(order[(i+1)%n]);
-    else if(e.key==='ArrowLeft') go(order[(i+n-1)%n]);
+    if(e.key==='ArrowRight') cycle(1); else if(e.key==='ArrowLeft') cycle(-1);
   });
-  if(document.fonts&&document.fonts.ready) document.fonts.ready.then(fit);
-  apply();
+  if(document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+  read(); render();
 })();
 </script>
 </body>

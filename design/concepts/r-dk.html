@@ -1,4 +1,4 @@
-<div class="scr dk col" style="--bg:#F3EEE2;--pri:#4F5D2F;--pri2:#E4E8D3;--line:#DCD2BC;--mut:#6B6453;--ink:#2B2A24;--sf:#FBF8F1">
+<div class="scr dk col">
   <header class="row g20" style="height:76px;flex:none;padding:0 48px;border-bottom:1px solid var(--line)">
     <div class="row g10">
       <div style="width:40px;height:40px;border-radius:50%;border:2px solid var(--pri);color:var(--pri);display:flex;align-items:center;justify-content:center">[[i:leaf:20]]</div>
@@ -18,8 +18,8 @@
   <section class="row" style="padding:26px 48px 0;gap:48px;align-items:flex-start">
     <div class="col g16" style="width:560px;flex:none;padding-top:12px">
       <span class="sm b" style="letter-spacing:.1em;text-transform:uppercase;color:var(--pri)">Электронный реестр деревьев · Мангистау</span>
-      <h1 class="serif" style="font-size:56px;font-weight:600;line-height:1.04">Каждое дерево Актау —&nbsp;с&nbsp;паспортом</h1>
-      <p style="font-size:18px;line-height:1.5;color:#4A463B">Вид, состояние и история ухода за каждым деревом города. Отсканируйте QR-табличку на дереве или найдите его на карте.</p>
+      <h1 class="serif" style="font-size:calc(56px * var(--hs));font-weight:var(--hw);line-height:1.04">Каждое дерево Актау —&nbsp;с&nbsp;паспортом</h1>
+      <p style="font-size:18px;line-height:1.5;color:var(--ink2)">Вид, состояние и история ухода за каждым деревом города. Отсканируйте QR-табличку на дереве или найдите его на карте.</p>
       <div class="row g8">
         <div class="input grow" style="height:54px;font-size:16px;background:var(--sf)">[[i:search:20]]№ с таблички, например 0005</div>
         <button type="button" class="btn p" style="height:54px;padding:0 24px">Найти</button>
@@ -32,10 +32,10 @@
       </div>
     </div>
 
-    <div class="grow" style="position:relative;height:440px;border-radius:20px;overflow:hidden;border:1px solid var(--line)">
+    <div class="grow" style="position:relative;height:440px;border-radius:var(--r-l);overflow:hidden;border:1px solid var(--line)">
       [[map:{"w":736,"h":440,"theme":"paper","sel":5,"seed":21,"pilotLabel":true,"tasks":false}]]
-      <div class="abs card row g12" style="left:18px;bottom:18px;padding:10px;width:410px;background:var(--sf);border-radius:16px;box-shadow:0 8px 24px rgba(43,42,36,.18)">
-        <div class="ph-img" style="width:76px;height:76px;flex:none;border-radius:12px">[[photo:{"w":76,"h":76,"v":2}]]</div>
+      <div class="abs card row g12" style="left:18px;bottom:18px;padding:10px;width:410px;background:var(--sf);border-radius:var(--r);box-shadow:0 8px 24px var(--shc)">
+        <div class="ph-img" style="width:76px;height:76px;flex:none;border-radius:var(--r)">[[photo:{"w":76,"h":76,"v":2}]]</div>
         <div class="grow col g4">
           <span class="xs mut">№ 0005 · 11 микрорайон</span>
           <span class="serif" style="font-size:19px;font-weight:600">Ясень пенсильванский</span>
@@ -43,14 +43,14 @@
         </div>
         <span style="color:var(--pri)">[[i:chevr:22]]</span>
       </div>
-      <div class="abs card row g12 xs" style="right:14px;top:14px;padding:8px 12px;border-radius:10px;background:var(--sf)">
+      <div class="abs card row g12 xs" style="right:14px;top:14px;padding:8px 12px;border-radius:var(--r-s);background:var(--sf)">
         <span class="row g6"><span class="cd g"></span>здорово</span><span class="row g6"><span class="cd f"></span>под наблюдением</span><span class="row g6"><span class="cd p"></span>нужна помощь</span>
       </div>
     </div>
   </section>
 
   <section style="padding:22px 48px 0">
-    <div class="row between"><h2 class="serif" style="font-size:28px;font-weight:600">Виды в реестре</h2><span class="b" style="color:var(--pri)">Весь справочник →</span></div>
+    <div class="row between"><h2 class="serif" style="font-size:calc(28px * var(--hs));font-weight:var(--hw)">Виды в реестре</h2><span class="b" style="color:var(--pri)">Весь справочник →</span></div>
     <div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:12px;margin-top:14px">
       <div class="card col g4" style="padding:14px;background:var(--sf)"><span class="b">Карагач</span><span class="sm it mut">Ulmus pumila</span><span class="sm">Қарағаш</span><span class="xs mut" style="margin-top:6px">2 дерева</span></div>
       <div class="card col g4" style="padding:14px;background:var(--sf)"><span class="b">Лох узколистный</span><span class="sm it mut">Elaeagnus angustifolia</span><span class="sm">Жиде</span><span class="xs mut" style="margin-top:6px">1 дерево</span></div>
