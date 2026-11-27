@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { ClipboardList, Droplets, LocateFixed, MapPin, Scissors, Search, X } from "lucide-react";
 import type { OpenTaskItem } from "../offline/tasks";
 import { distanceM, isInPilot } from "../pilot";
+import { districtOf } from "../districts";
 import type { TaskType, Tree } from "../types";
 
 interface TasksPanelProps {
@@ -176,7 +177,8 @@ export function TasksPanel({ items, onClose, onOpenTree, now = Date.now() }: Tas
                   {task.notes && <span className="work-item-notes">{task.notes}</span>}
                   <span className="work-item-meta">
                     <MapPin size={12} />
-                    {distance !== null ? formatDistance(distance) : `${tree.latitude.toFixed(5)}, ${tree.longitude.toFixed(5)}`}
+                    {districtOf(tree.latitude, tree.longitude)?.short ?? "вне микрорайонов"}
+                    {distance !== null && ` · ${formatDistance(distance)}`}
                     {tree.condition === "poor" && <span className="badge badge-poor">Слабое</span>}
                     {task.pending && <span className="badge badge-offline">Ожидает отправки</span>}
                     {tree.is_demo && <span className="badge badge-demo">Демо</span>}

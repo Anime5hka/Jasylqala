@@ -14,6 +14,7 @@ import { compressImage } from "../utils/image";
 import type { ConditionType, SpeciesInfo, SpeciesPrediction, Tree } from "../types";
 import { PILOT, duplicateRadiusM, findNearbyTrees, isInPilot } from "../pilot";
 import { LocationPicker } from "./LocationPicker";
+import { districtName, districtOf } from "../districts";
 
 /** Достаточная точность GPS — дальше не ждём */
 const GPS_GOOD_ACCURACY_M = 8;
@@ -613,6 +614,11 @@ export function AddTreeModal({
             {gpsStatus && (
               <span className="muted" style={{ fontSize: 12 }}>
                 {gpsStatus}
+              </span>
+            )}
+            {coordsValid && (
+              <span style={{ fontSize: 13, fontWeight: 600 }} data-testid="add-district">
+                Микрорайон: {(() => { const d = districtOf(latNum, lonNum); return d ? districtName(d) : "вне границ микрорайонов"; })()}
               </span>
             )}
             <div className="form-row">

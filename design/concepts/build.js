@@ -48,45 +48,90 @@ const icon = (name, size = 20, sw = 2) =>
   `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none">${ICONS[name]}</svg>`;
 
 /* ---------- данные: 8 демо-деревьев из backend/app/seed.py ---------- */
-// fx/fy — положение на схеме, пересчитано из реальных lat/lon
-const TREES = {
-  1: { fx: .366, fy: .646, c: 'g', task: true },   // Карагач, 10 мкр, полив
-  2: { fx: .517, fy: .750, c: 'g' },               // Лох, Набережная
-  3: { fx: .160, fy: .538, c: 'f', task: true },   // Тамариск, 1 мкр, обрезка
-  4: { fx: .606, fy: .392, c: 'g' },               // Тополь, 7 мкр
-  5: { fx: .400, fy: .304, c: 'p', task: true },   // Ясень, 11 мкр, срочный полив
-  6: { fx: .726, fy: .854, c: 'g' },               // Акация, 14 мкр
-  7: { fx: .834, fy: .573, c: 'f' },               // Тутовник, 12 мкр
-  8: { fx: .240, fy: .173, c: 'g' },               // Карагач, парк Акбота
-};
+// Кадр карты в макетах: долгота 51.14499…51.17999, широта 43.64200…43.66798 (центр города у моря).
+// Деревья и микрорайоны проецируются одинаково, поэтому дерево стоит в своём настоящем квартале.
+const FRAME = { lon0: 51.14499, lonSpan: 0.035, latTop: 43.66798, latSpan: 0.02598 };
+const fx = (lon) => (lon - FRAME.lon0) / FRAME.lonSpan;
+const fy = (lat) => (FRAME.latTop - lat) / FRAME.latSpan;
+const SEED = { 1: [43.6512, 51.1578, 'g', true], 2: [43.6485, 51.1631, 'g'], 3: [43.6540, 51.1495, 'f', true], 4: [43.6578, 51.1662, 'g'],
+  5: [43.6601, 51.1590, 'p', true], 6: [43.6458, 51.1704, 'g'], 7: [43.6531, 51.1742, 'f'], 8: [43.6635, 51.1532, 'g'] };
+const TREES = Object.fromEntries(Object.entries(SEED).map(([id, [lat, lon, c, task]]) => [id, { fx: fx(lon), fy: fy(lat), c, task: !!task }]));
 
-/* ---------- процедурная карта; цвета — CSS-классы m-* и mk-* из стиля ---------- */
+/* ---------- микрорайоны Актау из OpenStreetMap (frontend/src/data/aktau-districts.json) ---------- */
+const DISTRICTS = JSON.parse(fs.readFileSync(path.join(HERE, '../../frontend/src/data/aktau-districts.json'), 'utf8')).districts
+  .map((d) => ({ ...d, pts: d.ring.map(([lon, lat]) => [fx(lon), fy(lat)]) }))
+  .filter((d) => d.pts.some(([x, y]) => x > -0.1 && x < 1.1 && y > -0.1 && y < 1.1));
+function inPoly(x, y, pts) {
+  let k = false;
+  for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+    const [xi, yi] = pts[i], [xj, yj] = pts[j];
+    if (yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) k = !k;
+  }
+  return k;
+}
+function labelAt(pts) {
+  let a = 0, cx = 0, cy = 0;
+  for (let i = 0; i < pts.length - 1; i++) { const [x0, y0] = pts[i], [x1, y1] = pts[i + 1], f = x0 * y1 - x1 * y0; a += f; cx += (x0 + x1) * f; cy += (y0 + y1) * f; }
+  return a ? [cx / (3 * a), cy / (3 * a)] : pts[0];
+}
+// Берег: левее самых западных кварталов в каждой полосе по высоте
+const COAST = (() => {
+  const rows = 24, xs = [];
+  for (let i = 0; i <= rows; i++) {
+    const y = i / rows; let m = Infinity;
+    for (const d of DISTRICTS) for (const [x, yy] of d.pts) if (Math.abs(yy - y) < 0.06) m = Math.min(m, x);
+    xs.push(m);
+  }
+  for (let i = 0; i <= rows; i++) if (!isFinite(xs[i])) xs[i] = xs[i - 1] ?? xs.find(isFinite);
+  return xs.map((x, i) => Math.min(x, xs[i - 1] ?? x, xs[i + 1] ?? x) - 0.03);
+})();
+
+/* ---------- карта макета: настоящие кварталы, цвета — CSS-классы m-* и mk-* из стиля ---------- */
 function rng(seed) { return () => (seed = (seed * 16807) % 2147483647) / 2147483647; }
 function map(o) {
   const w = o.w, h = o.h, s = o.ms || 1;
-  const r = rng(o.seed || 7);
-  const seaX = (y) => w * (0.075 + 0.03 * Math.sin((y / h) * 6.3) + 0.04 * Math.max(0, y / h - 0.75));
+  const k = Math.max(0.7, Math.min(w, h) / 420);
+  const P = (pts) => pts.map(([x, y]) => `${(x * w).toFixed(1)},${(y * h).toFixed(1)}`).join(' ');
   let out = `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" aria-hidden="true" style="display:block">`;
   out += `<rect class="m-land" width="${w}" height="${h}"/>`;
-  const cell = o.cell || 34;
-  out += `<g class="m-block">`;
-  for (let y = 6; y < h; y += cell) for (let x = 6; x < w; x += cell) {
-    if (x < seaX(y) + 14 || r() < 0.28) continue;
-    const bw = 10 + r() * (cell - 16), bh = 10 + r() * (cell - 16);
-    out += `<rect x="${(x + r() * 4).toFixed(1)}" y="${(y + r() * 4).toFixed(1)}" width="${bw.toFixed(1)}" height="${bh.toFixed(1)}" rx="2"/>`;
+  // кварталы; промежутки между ними — улицы
+  out += `<g class="m-block m-road" stroke-width="${(2.4 * k).toFixed(1)}" stroke-linejoin="round">`;
+  for (const d of DISTRICTS) if (d.num !== '10') out += `<polygon points="${P(d.pts)}"/>`;
+  out += `</g>`;
+  // условная застройка внутри кварталов — только фактура, дома не настоящие
+  if (Math.min(w, h) >= 120) {
+    const r = rng(o.seed || 7), cell = 16 * k, inAny = (x, y) => DISTRICTS.some((d) => d.num !== '10' && inPoly(x / w, y / h, d.pts));
+    out += `<g class="m-bld">`;
+    for (let y = cell / 2; y < h; y += cell) for (let x = cell / 2; x < w; x += cell) {
+      if (r() < 0.45) continue;
+      const bw = cell * (0.35 + r() * 0.35), bh = cell * (0.3 + r() * 0.3);
+      if (!inAny(x - bw / 2 - 3, y - bh / 2 - 3) || !inAny(x + bw / 2 + 3, y + bh / 2 + 3)) continue;
+      out += `<rect x="${(x - bw / 2).toFixed(0)}" y="${(y - bh / 2).toFixed(0)}" width="${bw.toFixed(0)}" height="${bh.toFixed(0)}" rx="1.5"/>`;
+    }
+    out += `</g>`;
   }
-  out += `</g>`;
-  let d = `M0 0H${seaX(0).toFixed(1)}`;
-  for (let i = 1; i <= 24; i++) { const y = (h * i) / 24; d += `L${seaX(y).toFixed(1)} ${y.toFixed(1)}`; }
-  out += `<path class="m-sea" d="${d}H0Z"/>`;
-  const k = Math.max(0.7, Math.min(w, h) / 420);
-  const R = [[.30, 0, .62, 1, 10], [0, .45, 1, .22, 9], [0, .80, 1, .60, 8], [.15, .12, 1, .05, 5], [.78, 0, .92, 1, 5], [.1, .6, 1, .45, 4], [.12, .93, 1, .86, 4], [.52, 0, .44, 1, 4]];
-  out += `<g class="m-road" fill="none" stroke-linecap="round">`;
-  for (const [a, b, c2, e, sw] of R) out += `<path d="M${a * w} ${b * h}L${c2 * w} ${e * h}" stroke-width="${(sw * k).toFixed(1)}"/>`;
-  out += `</g>`;
-  const P = [[.30, .60], [.41, .56], [.46, .67], [.36, .73]].map(([x, y]) => `${(x * w).toFixed(1)},${(y * h).toFixed(1)}`).join(' ');
-  out += `<polygon class="m-park" points="${P}" stroke-width="${1.6 * k}" stroke-dasharray="${5 * k} ${3.5 * k}"/>`;
-  if (o.pilotLabel) out += `<text class="m-lbl" x="${.40 * w}" y="${.775 * h}" font-size="${11 * Math.min(k, 1.15)}" font-weight="700" text-anchor="middle" stroke-width="3" paint-order="stroke" style="font-family:var(--font)">Пилот · 10 мкр</text>`;
+  // море
+  let sea = `M0 0H${(COAST[0] * w).toFixed(1)}`;
+  COAST.forEach((x, i) => { sea += `L${(x * w).toFixed(1)} ${((i / (COAST.length - 1)) * h).toFixed(1)}`; });
+  out += `<path class="m-sea" d="${sea}H0Z"/>`;
+  // пилот — 10 микрорайон
+  const d10 = DISTRICTS.find((d) => d.num === '10');
+  out += `<polygon class="m-park" points="${P(d10.pts)}" stroke-width="${1.6 * k}" stroke-dasharray="${5 * k} ${3.5 * k}"/>`;
+  // номера микрорайонов
+  if (Math.min(w, h) >= 200 && o.labels !== false) {
+    const fs_ = (8.5 * Math.min(k, 1.3)).toFixed(1);
+    for (const d of DISTRICTS) {
+      if (!d.num) continue;
+      const [lx, ly] = labelAt(d.pts);
+      if (lx < 0.04 || lx > 0.96 || ly < 0.03 || ly > 0.97 || !inPoly(lx, ly, d.pts) || lx < COAST[Math.round(ly * (COAST.length - 1))]) continue;
+      out += `<text class="m-dl" x="${(lx * w).toFixed(1)}" y="${(ly * h).toFixed(1)}" font-size="${fs_}" font-weight="700" text-anchor="middle" dominant-baseline="middle" style="font-family:var(--font)">${d.num}</text>`;
+    }
+  }
+  if (o.pilotLabel) {
+    const by = Math.max(...d10.pts.map((p) => p[1])) + 0.035;
+    const bx = d10.pts.reduce((a, p) => a + p[0], 0) / d10.pts.length;
+    out += `<text class="m-lbl" x="${bx * w}" y="${by * h}" font-size="${11 * Math.min(k, 1.15)}" font-weight="700" text-anchor="middle" stroke-width="3" paint-order="stroke" style="font-family:var(--font)">Пилот · 10 мкр</text>`;
+  }
   const P2 = (id) => [TREES[id].fx * w, TREES[id].fy * h];
   if (o.me && o.route) {
     const [mx, my] = [o.me[0] * w, o.me[1] * h], [tx, ty] = P2(o.route);

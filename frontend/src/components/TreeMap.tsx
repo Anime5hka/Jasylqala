@@ -6,6 +6,10 @@ import type { Tree } from "../types";
 import { PILOT, PILOT_BOUNDS, type PilotStats } from "../pilot";
 import { AKTAU_CENTER, OSM_STYLE } from "../mapStyle";
 import { treeKey } from "../offline/tasks";
+import { DISTRICTS, districtsGeoJSON, labelPoint } from "../districts";
+
+/** Ниже этого масштаба номера микрорайонов не подписываются — иначе каша */
+const DISTRICT_LABEL_ZOOM = 13;
 
 interface TreeMapProps {
   trees: Tree[];
@@ -51,7 +55,32 @@ export function TreeMap({ trees, onSelectTree, pilot, taskTreeKeys = NO_KEYS, fo
       "bottom-right"
     );
 
+    // Подписи микрорайонов — HTML-метки: у растрового стиля OSM нет шрифтов для текстовых слоёв
+    const labels = DISTRICTS.map((d) => {
+      const el = document.createElement("div");
+      el.className = "district-label";
+      el.textContent = d.num ?? d.short;
+      el.title = d.name;
+      return new maplibregl.Marker({ element: el }).setLngLat(labelPoint(d));
+    });
+    let labelsShown = false;
+    const syncLabels = () => {
+      const show = map.getZoom() >= DISTRICT_LABEL_ZOOM;
+      if (show === labelsShown) return;
+      labelsShown = show;
+      labels.forEach((m) => (show ? m.addTo(map) : m.remove()));
+    };
+    map.on("zoomend", syncLabels);
+
     map.on("load", () => {
+      map.addSource("districts", { type: "geojson", data: districtsGeoJSON().polygons });
+      map.addLayer({
+        id: "districts-outline",
+        type: "line",
+        source: "districts",
+        paint: { "line-color": "#1e293b", "line-opacity": 0.7, "line-width": ["interpolate", ["linear"], ["zoom"], 12, 1.2, 16, 2.5] },
+      });
+      syncLabels();
       map.addSource("pilot", {
         type: "geojson",
         data: {
@@ -77,6 +106,7 @@ export function TreeMap({ trees, onSelectTree, pilot, taskTreeKeys = NO_KEYS, fo
     mapRef.current = map;
 
     return () => {
+      labels.forEach((m) => m.remove());
       map.remove();
       mapRef.current = null;
     };

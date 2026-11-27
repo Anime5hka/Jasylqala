@@ -15,6 +15,7 @@ import { makeClientId } from "../offline/tasks";
 import { compressImage } from "../utils/image";
 import type { CareTask, ConditionType, SpeciesInfo, TaskType, Tree } from "../types";
 import { LocationPicker } from "./LocationPicker";
+import { districtName, districtOf } from "../districts";
 
 interface TreePassportModalProps {
   tree: Tree;
@@ -340,6 +341,10 @@ export function TreePassportModal({
             <strong style={{ color: tree.condition === "good" ? "#059669" : tree.condition === "fair" ? "#d97706" : "#dc2626" }}>
               {CONDITION_LABELS[tree.condition] || tree.condition}
             </strong>
+          </div>
+          <div className="passport-metric-card" style={{ gridColumn: "span 2" }}>
+            <span className="label">Микрорайон</span>
+            <strong data-testid="passport-district">{(() => { const d = districtOf(tree.latitude, tree.longitude); return d ? districtName(d) : "Вне границ микрорайонов"; })()}</strong>
           </div>
           <div className="passport-metric-card" style={{ gridColumn: "span 2" }}>
             <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>

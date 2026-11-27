@@ -12,7 +12,7 @@ DEMO_TREES = [
         "condition": "good",
         "latitude": 43.6512,
         "longitude": 51.1578,
-        "notes": "Демо: 10 мкр, аллея вдоль дороги",
+        "notes": "Демо: аллея вдоль дороги",
         "is_demo": True,
     },
     {
@@ -32,7 +32,7 @@ DEMO_TREES = [
         "condition": "fair",
         "latitude": 43.6540,
         "longitude": 51.1495,
-        "notes": "Демо: 1 мкр, требуется санитарная обрезка",
+        "notes": "Демо: требуется санитарная обрезка",
         "is_demo": True,
     },
     {
@@ -42,7 +42,7 @@ DEMO_TREES = [
         "condition": "good",
         "latitude": 43.6578,
         "longitude": 51.1662,
-        "notes": "Демо: 7 мкр, двор",
+        "notes": "Демо: двор",
         "is_demo": True,
     },
     {
@@ -52,7 +52,7 @@ DEMO_TREES = [
         "condition": "poor",
         "latitude": 43.6601,
         "longitude": 51.1590,
-        "notes": "Демо: 11 мкр, признаки засухи — нужен полив",
+        "notes": "Демо: признаки засухи — нужен полив",
         "is_demo": True,
     },
     {
@@ -62,7 +62,7 @@ DEMO_TREES = [
         "condition": "good",
         "latitude": 43.6458,
         "longitude": 51.1704,
-        "notes": "Демо: 14 мкр, сквер",
+        "notes": "Демо: сквер",
         "is_demo": True,
     },
     {
@@ -72,7 +72,7 @@ DEMO_TREES = [
         "condition": "fair",
         "latitude": 43.6531,
         "longitude": 51.1742,
-        "notes": "Демо: 12 мкр, полив по графику",
+        "notes": "Демо: полив по графику",
         "is_demo": True,
     },
     {

@@ -1329,3 +1329,20 @@ button:active {
   border: 2px solid #ffffff;
   box-shadow: 0 0 0 1px #cbd5e1;
 }
+
+/* Подписи микрорайонов на карте (границы — из OpenStreetMap) */
+.district-label {
+  pointer-events: none;
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.85);
+  color: #1e293b;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 18px;
+  white-space: nowrap;
+  box-shadow: 0 0 0 1px rgba(51, 65, 85, 0.25);
+}
+/* номера микрорайонов не перекрывают деревья */
+.maplibregl-marker.district-label { z-index: 0; }
+.maplibregl-marker.tree-marker { z-index: 1; }
