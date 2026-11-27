@@ -159,7 +159,6 @@
 .st-herb .scr .bar{height:4px;border-radius:0}
 .st-herb .scr .bar>i{border-radius:0}
 .st-herb .scr .tile{background:transparent;border:1px solid var(--line)}
-.st-herb .scr .m-park{stroke-dasharray:2 4}
 .st-herb .scr .btn.p{letter-spacing:.02em}
 .st-contrast .scr .chip{padding:0 8px}
 .st-herb .scr .btn{text-transform:uppercase;letter-spacing:.08em;font-size:13px;font-weight:600}

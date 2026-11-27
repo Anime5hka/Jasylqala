@@ -19,13 +19,10 @@ describe("микрорайоны Актау", () => {
     expect(districtOf(43.80, 51.40)).toBeNull();
   });
 
-  it("10 микрорайон — тот же участок OSM, что и пилот (граница с тех пор слегка уточнена в OSM)", () => {
+  it("граница пилота — ровно 10 микрорайон", () => {
     const d = DISTRICTS.find((x) => x.num === "10")!;
     expect(d.osm).toBe(327567974);
-    // почти все вершины пилота внутри или на границе микрорайона из OSM
-    const near = PILOT.polygon.filter(([lon, lat]) =>
-      pointInRing(lat, lon, d.ring) || d.ring.some(([x, y]) => Math.hypot(x - lon, y - lat) < 0.0003));
-    expect(near.length / PILOT.polygon.length).toBeGreaterThan(0.9);
+    expect(PILOT.polygon).toEqual(d.ring);
   });
 
   it("подпись стоит внутри своего микрорайона", () => {

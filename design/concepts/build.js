@@ -116,7 +116,7 @@ function map(o) {
   out += `<path class="m-sea" d="${sea}H0Z"/>`;
   // пилот — 10 микрорайон
   const d10 = DISTRICTS.find((d) => d.num === '10');
-  out += `<polygon class="m-park" points="${P(d10.pts)}" stroke-width="${1.6 * k}" stroke-dasharray="${5 * k} ${3.5 * k}"/>`;
+  out += `<polygon class="m-park" points="${P(d10.pts)}" stroke-width="${2 * k}" stroke-linejoin="round"/>`;
   // номера микрорайонов
   if (Math.min(w, h) >= 200 && o.labels !== false) {
     const fs_ = (8.5 * Math.min(k, 1.3)).toFixed(1);

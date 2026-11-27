@@ -8,6 +8,9 @@ import { AKTAU_CENTER, OSM_STYLE } from "../mapStyle";
 import { treeKey } from "../offline/tasks";
 import { DISTRICTS, districtsGeoJSON, labelPoint } from "../districts";
 
+/** OSM-id 10 микрорайона: его граница рисуется слоем пилота, а не общей линией микрорайонов */
+const PILOT_OSM_ID = 327567974;
+
 /** Ниже этого масштаба номера микрорайонов не подписываются — иначе каша */
 const DISTRICT_LABEL_ZOOM = 13;
 
@@ -78,6 +81,7 @@ export function TreeMap({ trees, onSelectTree, pilot, taskTreeKeys = NO_KEYS, fo
         id: "districts-outline",
         type: "line",
         source: "districts",
+        filter: ["!=", ["get", "osm"], PILOT_OSM_ID],
         paint: { "line-color": "#1e293b", "line-opacity": 0.7, "line-width": ["interpolate", ["linear"], ["zoom"], 12, 1.2, 16, 2.5] },
       });
       syncLabels();
@@ -99,7 +103,7 @@ export function TreeMap({ trees, onSelectTree, pilot, taskTreeKeys = NO_KEYS, fo
         id: "pilot-outline",
         type: "line",
         source: "pilot",
-        paint: { "line-color": "#15803d", "line-width": 2.5, "line-dasharray": [2, 1.5] },
+        paint: { "line-color": "#15803d", "line-width": 3, "line-opacity": 0.9 },
       });
     });
 
