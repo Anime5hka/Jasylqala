@@ -5,88 +5,78 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Jasylqala — сравнение дизайна</title>
+<meta name="theme-color" content="#141716">
+<title>Jasylqala — дизайн</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&family=Golos+Text:wght@400;500;600;700&family=Unbounded:wght@500;600;700&family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&family=Lora:ital,wght@0,500;0,600;1,500;1,600&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#E7E8E3;color:#151A17;font-family:'Onest',system-ui,-apple-system,'Segoe UI',sans-serif}
+[hidden]{display:none!important}
+html{background:#141716}
+body{margin:0;min-height:100vh;color:#E8ECE9;font-family:'Onest',system-ui,-apple-system,'Segoe UI',sans-serif;
+  background:radial-gradient(1200px 600px at 50% -10%,#26302B 0%,rgba(20,23,22,0) 70%),#141716}
 a{color:inherit}
-.top{position:sticky;top:0;z-index:20;background:#FFFFFF;border-bottom:1px solid #D3D6CF}
-.bar1{display:flex;align-items:center;gap:16px;padding:8px 22px 0}
-.top-in{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;padding:8px 22px 10px}
-.brand{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 12px;margin-right:auto}
-.brand b{font-size:16px}
-.brand span{font-size:12px;color:#5A635D}
-.ctl{display:flex;align-items:center;gap:8px}
-.ctl[hidden]{display:none}
-.ctl>label,.ctl>.lab{font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:#5A635D}
-.seg{display:inline-flex;padding:3px;border-radius:11px;background:#EEF0EA;gap:2px}
-.seg button{font:inherit;border:0;background:none;cursor:pointer;display:inline-flex;align-items:center;gap:7px;min-height:36px;padding:0 12px;border-radius:8px;font-size:14px;font-weight:600;color:#36403A;white-space:nowrap}
-.seg button:hover{background:#E1E5DC}
-.seg button[aria-pressed="true"]{background:#151A17;color:#FFFFFF}
-.seg button:focus-visible{outline:2px solid #2563EB;outline-offset:2px}
-.sw{display:inline-flex;border-radius:5px;overflow:hidden;box-shadow:0 0 0 1px rgba(0,0,0,.18)}
-.sw i{display:block;width:8px;height:16px}
-.back{font-size:14px;color:#5A635D;text-decoration:none;padding:8px 0;align-self:center;white-space:nowrap}
-.back:hover{color:#151A17}
-.now{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding:9px 22px;border-top:1px solid #ECEEE8;background:#FAFAF7;font-size:14px;color:#36403A}
-.now b{color:#151A17}
-.now .keys{margin-left:auto;font-size:12px;color:#6B746E}
-kbd{font:inherit;font-size:11px;padding:1px 6px;border:1px solid #CBD0C8;border-bottom-width:2px;border-radius:5px;background:#fff}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:2px solid #7DD3B0;outline-offset:2px}
 
-.stage{padding:22px 22px 70px}
-.cols{display:grid;gap:22px;align-items:start}
-.cols.c4{grid-template-columns:repeat(4,minmax(0,1fr))}
-.cols.c2{grid-template-columns:repeat(2,minmax(0,1fr));gap:30px 26px}
-.col-h{display:flex;flex-direction:column;gap:6px;margin-bottom:14px;min-height:var(--h,auto)}
-.col-h .k{font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:#5A635D}
-.col-h .hrow{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:2px 10px}
-.col-h h2{margin:0;font-size:21px;letter-spacing:-.01em;display:flex;align-items:center;gap:10px}
-.col-h p{margin:0;font-size:14px;line-height:1.45;color:#36403A;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
-.col-h .traits{display:flex;flex-wrap:wrap;gap:5px}
-.col-h .traits span{font-size:12px;padding:3px 8px;border-radius:999px;background:#fff;border:1px solid #D9DCD4;color:#36403A}
-.col-h .open{white-space:nowrap;font-size:14px;font-weight:700;text-decoration:none;color:#1F5135;align-self:flex-start;padding:4px 0}
-.col-h .open:hover{text-decoration:underline}
-.frame{margin:0;display:flex;flex-direction:column;align-items:center;gap:8px;min-width:0}
-.shot{box-shadow:0 10px 34px rgba(20,32,26,.22);border-radius:28px;overflow:hidden;line-height:0}
+/* ---- верхняя панель ---- */
+.top{position:sticky;top:0;z-index:20;background:rgba(20,23,22,.82);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid rgba(255,255,255,.07)}
+.row1,.row2{display:flex;align-items:center;gap:14px 20px;padding:0 24px}
+.row1{height:60px}
+.row2{height:48px;border-top:1px solid rgba(255,255,255,.05)}
+.row2[hidden]{display:none}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:15px;white-space:nowrap}
+.brand i{width:26px;height:26px;border-radius:8px;background:linear-gradient(135deg,#3FA37A,#1F5135);display:inline-block}
+.brand span{color:#8D9893;font-weight:500}
+.sp{flex:1}
+.seg{display:inline-flex;gap:2px;padding:3px;border-radius:12px;background:rgba(255,255,255,.06)}
+.seg button{height:32px;padding:0 13px;border-radius:9px;font-size:13.5px;font-weight:600;color:#AEB8B3;white-space:nowrap}
+.seg button:hover{color:#fff;background:rgba(255,255,255,.06)}
+.seg button[aria-pressed="true"]{background:#F1F4F2;color:#141716}
+.styles{display:flex;align-items:center;gap:10px}
+.styles .now{font-size:13px;color:#AEB8B3;min-width:74px;text-align:right}
+.sw{width:30px;height:30px;border-radius:50%;padding:0;position:relative;overflow:hidden;box-shadow:0 0 0 1px rgba(255,255,255,.18)}
+.sw i{position:absolute;inset:0}
+.sw[aria-pressed="true"]{box-shadow:0 0 0 2px #141716,0 0 0 4px #F1F4F2}
+.back{font-size:13px;color:#8D9893;text-decoration:none;white-space:nowrap}
+.back:hover{color:#fff}
+.tabs{display:flex;gap:4px;height:100%;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{position:relative;height:100%;padding:0 12px;font-size:14px;font-weight:600;color:#8D9893;white-space:nowrap}
+.tabs button:hover{color:#fff}
+.tabs button[aria-pressed="true"]{color:#fff}
+.tabs button[aria-pressed="true"]::after{content:"";position:absolute;left:12px;right:12px;bottom:0;height:2px;border-radius:2px;background:#7DD3B0}
+.tabs button.star{color:#7DD3B0}
+.keys{font-size:12px;color:#6E7873;white-space:nowrap}
+kbd{font:inherit;font-size:11px;padding:1px 6px;border-radius:5px;background:rgba(255,255,255,.08);color:#C9D1CD}
+
+/* ---- сцена ---- */
+.stage{padding:34px 24px 80px}
+.grid{display:grid;gap:34px 26px;align-items:start}
+.frame{margin:0;display:flex;flex-direction:column;align-items:center;gap:14px;min-width:0}
+.shot{line-height:0;border-radius:30px;overflow:hidden;box-shadow:0 0 0 1px rgba(255,255,255,.08),0 24px 60px rgba(0,0,0,.45)}
 .shot.is-dk{border-radius:12px}
-
-.pair{display:grid;grid-template-columns:330px minmax(0,1fr);gap:24px 38px;align-items:start}
-.pair .side{position:sticky;top:var(--top,140px);display:flex;flex-direction:column;gap:22px}
-.blk{display:flex;flex-direction:column;gap:8px}
-.blk .k{font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:#5A635D}
-.blk h2{margin:0;font-size:28px;letter-spacing:-.01em;display:flex;align-items:center;gap:10px}
-.blk p{margin:0;font-size:15px;line-height:1.5;color:#2E3833}
-.blk dl{margin:4px 0 0;display:grid;grid-template-columns:80px 1fr;gap:6px 10px;font-size:14px;line-height:1.45}
-.blk dt{color:#5A635D}.blk dd{margin:0}
-.blk h3{margin:8px 0 2px;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:#5A635D}
-.blk ul{margin:0;padding-left:18px;font-size:14px;line-height:1.5}
-.blk+.blk{padding-top:18px;border-top:1px solid #D3D6CF}
-.phones{display:flex;flex-wrap:wrap;gap:34px 28px;justify-content:center}
-.dkf{margin-top:34px}
-.frame figcaption{display:flex;gap:10px;align-items:flex-start;max-width:400px;font-size:13px;line-height:1.45;color:#4A544E}
-.frame figcaption b{color:#151A17;font-size:14px}
-.frame figcaption .n{flex:none;width:24px;height:24px;border-radius:50%;background:#151A17;color:#fff;font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center;margin-top:1px}
-.blk ul.from li{margin-bottom:3px}
-.pair .side{max-height:calc(100vh - var(--top,140px) - 10px);overflow:auto;padding-right:6px}
-.seg button.star{color:#1F5135}
-.seg button.star[aria-pressed="true"]{background:#1F5135;color:#fff}
-.cols>section.is-star .col-h h2{color:#1F5135}
+.frame figcaption{display:flex;align-items:center;gap:9px;font-size:14px;font-weight:600;color:#DDE3E0}
+.frame figcaption .n{width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.1);font-size:12px;font-weight:700}
+.frame figcaption .sub{font-weight:500;color:#8D9893}
+.frame figcaption .sw{width:16px;height:16px;box-shadow:0 0 0 1px rgba(255,255,255,.25)}
+.dk-list{display:flex;flex-direction:column;align-items:center;gap:44px;margin-top:52px}
+.colh{display:flex;align-items:baseline;justify-content:center;gap:8px;margin-bottom:16px;font-size:15px;font-weight:700}
+.colh a{font-size:13px;font-weight:600;color:#7DD3B0;text-decoration:none}
+.colh a:hover{text-decoration:underline}
+.colh.star{color:#7DD3B0}
 
 @media (max-width:899px){
   .top{position:static}
-  .top-in{padding:10px 12px;gap:10px}
-  .brand{width:100%}
-  .seg{max-width:100%;overflow-x:auto}
-  .now{padding:8px 12px}.now .keys{display:none}
-  .stage{padding:14px 12px 50px}
-  .cols.c4,.cols.c2{grid-template-columns:minmax(0,1fr);gap:40px}
-  .col-h{min-height:0}
-  .pair{grid-template-columns:minmax(0,1fr)}
-  .pair .side{position:static;max-height:none;overflow:visible;padding-right:0}
-  .phones{flex-direction:column;align-items:center}
+  .row1{height:auto;flex-wrap:wrap;padding:12px 14px;gap:10px}
+  .row2{height:auto;flex-wrap:wrap;padding:0 6px 10px;gap:6px}
+  .row2 .tabs{width:100%;height:46px}
+  .row2 .seg{margin-left:8px}
+  .sp,.keys{display:none}
+  .stage{padding:22px 12px 60px}
+  .grid{grid-template-columns:minmax(0,1fr)!important;gap:40px}
+  .dk-list{margin-top:40px}
 }
 
 /* ---- стили экранов ---- */
@@ -95,17 +85,19 @@ kbd{font:inherit;font-size:11px;padding:1px 6px;border:1px solid #CBD0C8;border-
 </head>
 <body>
 <header class="top" id="top">
-  <div class="bar1">
-    <div class="brand"><b>Jasylqala · сравнение дизайна</b><span>Концепция — как устроены экраны, стиль — как выглядят. ★ Объединённая собрана из лучшего в четырёх.</span></div>
+  <div class="row1">
+    <div class="brand"><i aria-hidden="true"></i>Jasylqala <span>· дизайн</span></div>
+    <div class="seg" role="group" aria-label="Режим" id="c-mode"></div>
+    <div class="sp"></div>
+    <div class="styles" id="w-style"><span class="now" id="style-now"></span><div class="styles" role="group" aria-label="Стиль" id="c-style"></div></div>
     <a class="back" href="/">← К приложению</a>
   </div>
-  <div class="top-in">
-    <div class="ctl"><span class="lab" id="l-mode">Сравнить</span><div class="seg" role="group" aria-labelledby="l-mode" id="c-mode"></div></div>
-    <div class="ctl" id="w-concept"><span class="lab" id="l-concept">Концепция</span><div class="seg" role="group" aria-labelledby="l-concept" id="c-concept"></div></div>
-    <div class="ctl" id="w-style"><span class="lab" id="l-style">Стиль</span><div class="seg" role="group" aria-labelledby="l-style" id="c-style"></div></div>
-    <div class="ctl" id="w-screen"><span class="lab" id="l-screen">Экран</span><div class="seg" role="group" aria-labelledby="l-screen" id="c-screen"></div></div>
+  <div class="row2" id="row2">
+    <div class="tabs" role="group" aria-label="Концепция" id="c-concept"></div>
+    <div class="sp"></div>
+    <div class="seg" role="group" aria-label="Экран" id="c-screen"></div>
+    <span class="keys"><kbd>←</kbd> <kbd>→</kbd> <span id="keys-what"></span></span>
   </div>
-  <div class="now" aria-live="polite"><span id="now"></span><span class="keys"><kbd>←</kbd> <kbd>→</kbd> <span id="keys-what">листать</span></span></div>
 </header>
 <main class="stage" id="stage"></main>
 <!--TEMPLATES-->
@@ -113,125 +105,106 @@ kbd{font:inherit;font-size:11px;padding:1px 6px;border:1px solid #CBD0C8;border-
 (function(){
   var D = /*DATA*/;
   var C = D.concepts, S = D.styles;
-  var MODES = [['pair','Одна концепция целиком'],['concepts','Концепции рядом'],['styles','Стили рядом']];
-  var SCR = [['ph1','Телефон · главный'],['ph2','Телефон · второй'],['dk','ПК']];
+  var MODES = [['pair','Целиком'],['concepts','Концепции'],['styles','Стили']];
+  var SCR = [['ph1','Телефон 1'],['ph2','Телефон 2'],['dk','ПК']];
   var st = {mode:'pair', c:'u', s:'soft', scr:'ph1'};
   var stage = document.getElementById('stage'), top = document.getElementById('top');
   function byId(a,id){ for(var i=0;i<a.length;i++) if(a[i].id===id) return a[i]; return a[0]; }
   function esc(t){ var d=document.createElement('div'); d.textContent=t; return d.innerHTML; }
-  function swatch(s){ return '<span class="sw" aria-hidden="true">'+s.sw.map(function(c){return '<i style="background:'+c+'"></i>'}).join('')+'</span>'; }
   function cname(x){ return (x.star?'★ ':'')+x.name; }
+  function swatchBg(s){ var n=s.sw.length; return '<i style="background:conic-gradient('+s.sw.map(function(c,i){return c+' '+(i*360/n)+'deg '+((i+1)*360/n)+'deg'}).join(',')+')"></i>'; }
   function href(o){ var x={mode:st.mode,c:st.c,s:st.s,scr:st.scr}; for(var k in o) x[k]=o[k]; return '#mode='+x.mode+'&c='+x.c+'&s='+x.s+'&scr='+x.scr; }
   function go(o){ location.hash = href(o).slice(1); }
   function read(){
-    // старые ссылки (#all-desk, #all-phone, #q …) ведут на объединённую концепцию
     if(!/mode=/.test(location.hash) && location.hash.length>1){ history.replaceState(null,'',location.pathname); }
     var p = new URLSearchParams(location.hash.slice(1));
     st.mode = ['concepts','styles','pair'].indexOf(p.get('mode'))>=0 ? p.get('mode') : 'pair';
     st.c = byId(C, p.get('c')).id; st.s = byId(S, p.get('s')).id;
     st.scr = ['ph1','ph2','dk'].indexOf(p.get('scr'))>=0 ? p.get('scr') : 'ph1';
   }
-  function seg(id, items, cur, key){
+  function buttons(id, items, cur, key, cls){
     var el = document.getElementById(id); el.innerHTML='';
     items.forEach(function(it){
       var b=document.createElement('button'); b.type='button';
       b.innerHTML = it.html; b.setAttribute('aria-pressed', String(it.v===cur));
-      if(it.star) b.className='star';
+      if(it.title){ b.title=it.title; b.setAttribute('aria-label', it.title); }
+      if(it.cls||cls) b.className=(cls||'')+' '+(it.cls||'');
       b.addEventListener('click', function(){ var o={}; o[key]=it.v; go(o); });
       el.appendChild(b);
     });
   }
   function isDk(k){ return k.indexOf('dk')===0; }
-  function shot(c, s, k){
+  function shot(c, s, k, caption){
     var fig=document.createElement('figure'); fig.className='frame';
     var wrap=document.createElement('div'); wrap.className='shot st-'+s+(isDk(k)?' is-dk':''); wrap.inert=true;
     wrap.appendChild(document.getElementById('t-'+c+'-'+k).content.cloneNode(true));
     fig.appendChild(wrap);
+    if(caption){ var f=document.createElement('figcaption'); f.innerHTML=caption; fig.appendChild(f); }
     return fig;
   }
-  function cap(fig, t, note, n){
-    var f=document.createElement('figcaption');
-    f.innerHTML=(n?'<span class="n">'+n+'</span>':'')+'<span><b>'+esc(t)+'</b>'+(note?'<br>'+esc(note):'')+'</span>';
-    fig.appendChild(f); return fig;
-  }
-  function screenName(c,k){ return (isDk(k)?'ПК':'Телефон')+' · '+c.screens[k]; }
-  function li(a){ return a.map(function(t){return '<li>'+esc(t)+'</li>'}).join(''); }
 
   function render(){
     var c=byId(C,st.c), s=byId(S,st.s);
-    seg('c-mode', MODES.map(function(m){return {v:m[0],html:m[1]}}), st.mode, 'mode');
-    seg('c-concept', C.map(function(x){return {v:x.id,html:esc(cname(x)),star:x.star}}), st.c, 'c');
-    seg('c-style', S.map(function(x){return {v:x.id,html:swatch(x)+esc(x.name)}}), st.s, 's');
-    seg('c-screen', SCR.map(function(x){return {v:x[0],html:x[1]}}), st.scr, 'scr');
-    document.getElementById('w-concept').hidden = st.mode==='concepts';
+    buttons('c-mode', MODES.map(function(m){return {v:m[0],html:m[1]}}), st.mode, 'mode');
+    buttons('c-style', S.map(function(x){return {v:x.id,html:swatchBg(x),title:'Стиль «'+x.name+'»'}}), st.s, 's', 'sw');
+    buttons('c-concept', C.map(function(x){return {v:x.id,html:esc(cname(x)),title:x.tag,cls:x.star?'star':''}}), st.c, 'c');
+    buttons('c-screen', SCR.map(function(x){return {v:x[0],html:x[1]}}), st.scr, 'scr');
     document.getElementById('w-style').hidden = st.mode==='styles';
-    document.getElementById('w-screen').hidden = st.mode==='pair';
-    var now=document.getElementById('now'), kw=document.getElementById('keys-what');
-    var scrTxt = {ph1:'главный экран телефона', ph2:'второй экран телефона', dk:'экран ПК'}[st.scr];
+    document.getElementById('style-now').textContent = s.name;
+    document.getElementById('c-concept').style.visibility = st.mode==='concepts' ? 'hidden' : '';
+    document.getElementById('c-screen').hidden = st.mode==='pair';
+    document.getElementById('keys-what').textContent = st.mode==='styles' ? 'концепция' : 'стиль';
     stage.innerHTML='';
-    if(st.mode==='concepts'){
-      now.innerHTML='Сейчас: <b>все концепции</b> в стиле <b>«'+esc(s.name)+'»</b>, '+scrTxt+'. Сравните, как устроены экраны.';
-      kw.textContent='другой стиль';
-      var g=document.createElement('div'); g.className='cols'+(st.scr==='dk'?' c2':'');
-      if(st.scr!=='dk') g.style.gridTemplateColumns='repeat('+C.length+',minmax(0,1fr))';
-      C.forEach(function(x){
-        var col=document.createElement('section'); col.setAttribute('aria-label',x.name); if(x.star) col.className='is-star';
-        col.innerHTML='<div class="col-h"><span class="k">'+esc(x.tag)+'</span><div class="hrow"><h2>'+esc(cname(x))+'</h2><a class="open" href="'+href({mode:'pair',c:x.id})+'">Целиком →</a></div><p title="'+esc(x.idea)+'">'+esc(x.idea)+'</p></div>';
-        col.appendChild(cap(shot(x.id,st.s,st.scr), screenName(x,st.scr)));
-        g.appendChild(col);
-      });
+
+    if(st.mode==='pair'){
+      var keys=Object.keys(c.screens), phs=keys.filter(function(k){return !isDk(k)}), dks=keys.filter(isDk), n=0;
+      var g=document.createElement('div'); g.className='grid phones'; g.dataset.n=phs.length;
+      phs.forEach(function(k){ n++; var f=shot(c.id,s.id,k,'<span class="n">'+n+'</span>'+esc(c.screens[k])); if(c.notes&&c.notes[k]) f.title=c.notes[k]; g.appendChild(f); });
       stage.appendChild(g);
-    } else if(st.mode==='styles'){
-      now.innerHTML='Сейчас: концепция <b>«'+esc(c.name)+'»</b> в <b>4 стилях</b>, '+scrTxt+'. Устройство одно и то же — сравните только внешний вид.';
-      kw.textContent='другая концепция';
-      var g2=document.createElement('div'); g2.className='cols '+(st.scr==='dk'?'c2':'c4');
-      S.forEach(function(x){
-        var col=document.createElement('section'); col.setAttribute('aria-label','Стиль '+x.name);
-        col.innerHTML='<div class="col-h"><div class="hrow"><h2>'+swatch(x)+esc(x.name)+'</h2><a class="open" href="'+href({mode:'pair',s:x.id})+'">Целиком →</a></div><div class="traits">'+x.traits.map(function(t){return '<span>'+esc(t)+'</span>'}).join('')+'</div><p title="'+esc(x.desc)+'">'+esc(x.desc)+'</p></div>';
-        col.appendChild(cap(shot(st.c,x.id,st.scr), screenName(c,st.scr)));
+      var dl=document.createElement('div'); dl.className='dk-list';
+      dks.forEach(function(k){ n++; var f=shot(c.id,s.id,k,'<span class="n">'+n+'</span>'+esc(c.screens[k])+' <span class="sub">· ПК</span>'); if(c.notes&&c.notes[k]) f.title=c.notes[k]; dl.appendChild(f); });
+      stage.appendChild(dl);
+    } else if(st.mode==='concepts'){
+      var g2=document.createElement('div'); g2.className='grid cols'; g2.dataset.n=C.length;
+      C.forEach(function(x){
+        var col=document.createElement('section'); col.setAttribute('aria-label',x.name);
+        col.innerHTML='<div class="colh'+(x.star?' star':'')+'">'+esc(cname(x))+' <a href="'+href({mode:'pair',c:x.id})+'">целиком →</a></div>';
+        col.appendChild(shot(x.id,st.s,st.scr,'<span class="sub">'+esc(x.screens[st.scr])+'</span>'));
         g2.appendChild(col);
       });
       stage.appendChild(g2);
     } else {
-      now.innerHTML='Сейчас: концепция <b>«'+esc(c.name)+'»</b> в стиле <b>«'+esc(s.name)+'»</b> — все экраны'+(c.notes?' по порядку использования':'')+'.';
-      kw.textContent='другой стиль';
-      var p=document.createElement('div'); p.className='pair';
-      var side=document.createElement('aside'); side.className='side';
-      var from = c.from ? '<h3>Что взято из каждой</h3><ul class="from">'+c.from.map(function(f){return '<li><b>'+esc(f[0])+'</b> — '+esc(f[1])+'</li>'}).join('')+'</ul>' : '';
-      var rules = c.rules ? '<h3>Правила, чтобы было удобно</h3><ul>'+li(c.rules)+'</ul>' : '';
-      side.innerHTML='<div class="blk"><span class="k">Концепция · '+esc(c.tag)+'</span><h2>'+esc(cname(c))+'</h2><p>'+esc(c.idea)+'</p>'+from+rules+'<dl><dt>Для кого</dt><dd>'+esc(c.who)+'</dd><dt>На ПК</dt><dd>'+esc(c.pc)+'</dd></dl><h3>Плюсы</h3><ul>'+li(c.pros)+'</ul><h3>Минусы</h3><ul>'+li(c.cons)+'</ul></div>'
-        +'<div class="blk"><span class="k">Стиль · ← → переключают</span><h2>'+swatch(s)+esc(s.name)+'</h2><p>'+esc(s.desc)+'</p></div>';
-      var main=document.createElement('div'); main.className='pair-main';
-      var keys=Object.keys(c.screens), phs=keys.filter(function(k){return !isDk(k)}), dks=keys.filter(isDk), n=0;
-      var ph=document.createElement('div'); ph.className='phones';
-      phs.forEach(function(k){ n++; ph.appendChild(cap(shot(c.id,s.id,k), screenName(c,k), c.notes&&c.notes[k], c.notes?n:0)); });
-      main.appendChild(ph);
-      dks.forEach(function(k){ n++; var f=cap(shot(c.id,s.id,k), screenName(c,k), c.notes&&c.notes[k], c.notes?n:0); f.classList.add('dkf'); main.appendChild(f); });
-      p.appendChild(side); p.appendChild(main); stage.appendChild(p);
+      var g3=document.createElement('div'); g3.className='grid cols'; g3.dataset.n=S.length;
+      S.forEach(function(x){
+        var col=document.createElement('section'); col.setAttribute('aria-label','Стиль '+x.name);
+        col.innerHTML='<div class="colh">'+esc(x.name)+' <a href="'+href({mode:'pair',s:x.id})+'">целиком →</a></div>';
+        col.appendChild(shot(st.c,x.id,st.scr,'<span class="sub">'+esc(x.traits[0])+'</span>'));
+        g3.appendChild(col);
+      });
+      stage.appendChild(g3);
     }
     fit();
   }
 
   function zoom(el,z){ el.style.zoom = Math.max(0.16, z); }
   function fit(){
-    var wide = innerWidth>=900, topH = top.offsetHeight, availH = innerHeight - topH - 60;
-    document.documentElement.style.setProperty('--top', (topH+16)+'px');
+    var wide = innerWidth>=900, W = stage.clientWidth - (wide?48:24), availH = innerHeight - top.offsetHeight - 110;
+    var grid = stage.querySelector('.grid'); if(!grid) return;
     if(st.mode==='pair'){
-      var m=stage.querySelector('.pair-main'); if(!m) return;
-      var w=m.clientWidth;
-      m.querySelectorAll('.shot.is-dk').forEach(function(s){ zoom(s, Math.min(1, w/1440, wide?availH/900:9)); });
-      var phs=m.querySelectorAll('.phones .shot'), per = !wide ? 1 : (phs.length>2 && w<1300 ? 2 : phs.length);
-      var pw = (w - 28*(per-1))/per;
-      phs.forEach(function(s){ zoom(s, Math.min(1, pw/390, wide?(availH-60)/844:9)); });
+      var n=+grid.dataset.n, per = !wide ? 1 : (n>2 && W<1250 ? 2 : n);
+      // телефоны — колонками по своей ширине, по центру (без пустоты между ними)
+      grid.style.gridTemplateColumns='repeat('+per+',max-content)'; grid.style.justifyContent='center'; grid.style.columnGap='40px';
+      var pw=(W-40*(per-1))/per;
+      grid.querySelectorAll('.shot').forEach(function(s){ zoom(s, Math.min(1, pw/390, wide?availH/844:9)); });
+      stage.querySelectorAll('.dk-list .shot').forEach(function(s){ zoom(s, Math.min(1, W/1440, wide?(availH+40)/900:9)); });
       return;
     }
-    var heads=[].slice.call(stage.querySelectorAll('.col-h')), hh=0;
-    heads.forEach(function(h){ h.style.setProperty('--h','auto'); });
-    if(wide && st.scr!=='dk'){ heads.forEach(function(h){ hh=Math.max(hh,h.offsetHeight); }); heads.forEach(function(h){ h.style.setProperty('--h',hh+'px'); }); }
-    stage.querySelectorAll('.cols>section').forEach(function(col){
-      var s=col.querySelector('.shot'), w=col.clientWidth;
-      if(st.scr==='dk') zoom(s, Math.min(1, w/1440));
-      else zoom(s, Math.min(1, w/390, wide ? (availH-hh-14-40)/844 : 9));
+    var cols=+grid.dataset.n, dk=st.scr==='dk';
+    var per2 = !wide ? 1 : (dk ? 2 : cols);
+    grid.style.gridTemplateColumns='repeat('+per2+',minmax(0,1fr))';
+    var cw=(W-26*(per2-1))/per2;
+    grid.querySelectorAll('.shot').forEach(function(s){
+      zoom(s, dk ? Math.min(1, cw/1440) : Math.min(1, cw/390, wide?(availH-30)/844:9));
     });
   }
   function cycle(d){
