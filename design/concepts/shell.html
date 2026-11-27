@@ -42,15 +42,14 @@ kbd{font:inherit;font-size:11px;padding:1px 6px;border:1px solid #CBD0C8;border-
 .cols.c2{grid-template-columns:repeat(2,minmax(0,1fr));gap:30px 26px}
 .col-h{display:flex;flex-direction:column;gap:6px;margin-bottom:14px;min-height:var(--h,auto)}
 .col-h .k{font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:#5A635D}
-.col-h .hrow{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.col-h .hrow{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:2px 10px}
 .col-h h2{margin:0;font-size:21px;letter-spacing:-.01em;display:flex;align-items:center;gap:10px}
 .col-h p{margin:0;font-size:14px;line-height:1.45;color:#36403A;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .col-h .traits{display:flex;flex-wrap:wrap;gap:5px}
 .col-h .traits span{font-size:12px;padding:3px 8px;border-radius:999px;background:#fff;border:1px solid #D9DCD4;color:#36403A}
-.col-h .open{font-size:14px;font-weight:700;text-decoration:none;color:#1F5135;align-self:flex-start;padding:4px 0}
+.col-h .open{white-space:nowrap;font-size:14px;font-weight:700;text-decoration:none;color:#1F5135;align-self:flex-start;padding:4px 0}
 .col-h .open:hover{text-decoration:underline}
 .frame{margin:0;display:flex;flex-direction:column;align-items:center;gap:8px;min-width:0}
-.frame figcaption{font-size:13px;color:#5A635D}
 .shot{box-shadow:0 10px 34px rgba(20,32,26,.22);border-radius:28px;overflow:hidden;line-height:0}
 .shot.is-dk{border-radius:12px}
 
@@ -65,7 +64,16 @@ kbd{font:inherit;font-size:11px;padding:1px 6px;border:1px solid #CBD0C8;border-
 .blk h3{margin:8px 0 2px;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:#5A635D}
 .blk ul{margin:0;padding-left:18px;font-size:14px;line-height:1.5}
 .blk+.blk{padding-top:18px;border-top:1px solid #D3D6CF}
-.phones{display:flex;gap:28px;justify-content:center;margin-top:26px}
+.phones{display:flex;flex-wrap:wrap;gap:34px 28px;justify-content:center}
+.dkf{margin-top:34px}
+.frame figcaption{display:flex;gap:10px;align-items:flex-start;max-width:400px;font-size:13px;line-height:1.45;color:#4A544E}
+.frame figcaption b{color:#151A17;font-size:14px}
+.frame figcaption .n{flex:none;width:24px;height:24px;border-radius:50%;background:#151A17;color:#fff;font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center;margin-top:1px}
+.blk ul.from li{margin-bottom:3px}
+.pair .side{max-height:calc(100vh - var(--top,140px) - 10px);overflow:auto;padding-right:6px}
+.seg button.star{color:#1F5135}
+.seg button.star[aria-pressed="true"]{background:#1F5135;color:#fff}
+.cols>section.is-star .col-h h2{color:#1F5135}
 
 @media (max-width:899px){
   .top{position:static}
@@ -77,7 +85,7 @@ kbd{font:inherit;font-size:11px;padding:1px 6px;border:1px solid #CBD0C8;border-
   .cols.c4,.cols.c2{grid-template-columns:minmax(0,1fr);gap:40px}
   .col-h{min-height:0}
   .pair{grid-template-columns:minmax(0,1fr)}
-  .pair .side{position:static}
+  .pair .side{position:static;max-height:none;overflow:visible;padding-right:0}
   .phones{flex-direction:column;align-items:center}
 }
 
@@ -88,7 +96,7 @@ kbd{font:inherit;font-size:11px;padding:1px 6px;border:1px solid #CBD0C8;border-
 <body>
 <header class="top" id="top">
   <div class="bar1">
-    <div class="brand"><b>Jasylqala · сравнение дизайна</b><span>Концепция — как устроены экраны. Стиль — как они выглядят. Выбираются отдельно.</span></div>
+    <div class="brand"><b>Jasylqala · сравнение дизайна</b><span>Концепция — как устроены экраны, стиль — как выглядят. ★ Объединённая собрана из лучшего в четырёх.</span></div>
     <a class="back" href="/">← К приложению</a>
   </div>
   <div class="top-in">
@@ -105,18 +113,19 @@ kbd{font:inherit;font-size:11px;padding:1px 6px;border:1px solid #CBD0C8;border-
 (function(){
   var D = /*DATA*/;
   var C = D.concepts, S = D.styles;
-  var MODES = [['concepts','Концепции рядом'],['styles','Стили рядом'],['pair','Одна пара целиком']];
+  var MODES = [['pair','Одна концепция целиком'],['concepts','Концепции рядом'],['styles','Стили рядом']];
   var SCR = [['ph1','Телефон · главный'],['ph2','Телефон · второй'],['dk','ПК']];
-  var st = {mode:'concepts', c:'q', s:'soft', scr:'ph1'};
+  var st = {mode:'pair', c:'u', s:'soft', scr:'ph1'};
   var stage = document.getElementById('stage'), top = document.getElementById('top');
   function byId(a,id){ for(var i=0;i<a.length;i++) if(a[i].id===id) return a[i]; return a[0]; }
   function esc(t){ var d=document.createElement('div'); d.textContent=t; return d.innerHTML; }
   function swatch(s){ return '<span class="sw" aria-hidden="true">'+s.sw.map(function(c){return '<i style="background:'+c+'"></i>'}).join('')+'</span>'; }
+  function cname(x){ return (x.star?'★ ':'')+x.name; }
   function href(o){ var x={mode:st.mode,c:st.c,s:st.s,scr:st.scr}; for(var k in o) x[k]=o[k]; return '#mode='+x.mode+'&c='+x.c+'&s='+x.s+'&scr='+x.scr; }
   function go(o){ location.hash = href(o).slice(1); }
   function read(){
     var p = new URLSearchParams(location.hash.slice(1));
-    st.mode = ['concepts','styles','pair'].indexOf(p.get('mode'))>=0 ? p.get('mode') : 'concepts';
+    st.mode = ['concepts','styles','pair'].indexOf(p.get('mode'))>=0 ? p.get('mode') : 'pair';
     st.c = byId(C, p.get('c')).id; st.s = byId(S, p.get('s')).id;
     st.scr = ['ph1','ph2','dk'].indexOf(p.get('scr'))>=0 ? p.get('scr') : 'ph1';
   }
@@ -125,25 +134,31 @@ kbd{font:inherit;font-size:11px;padding:1px 6px;border:1px solid #CBD0C8;border-
     items.forEach(function(it){
       var b=document.createElement('button'); b.type='button';
       b.innerHTML = it.html; b.setAttribute('aria-pressed', String(it.v===cur));
+      if(it.star) b.className='star';
       b.addEventListener('click', function(){ var o={}; o[key]=it.v; go(o); });
       el.appendChild(b);
     });
   }
+  function isDk(k){ return k.indexOf('dk')===0; }
   function shot(c, s, k){
     var fig=document.createElement('figure'); fig.className='frame';
-    var wrap=document.createElement('div'); wrap.className='shot st-'+s+(k==='dk'?' is-dk':''); wrap.inert=true;
-    wrap.dataset.k=k;
+    var wrap=document.createElement('div'); wrap.className='shot st-'+s+(isDk(k)?' is-dk':''); wrap.inert=true;
     wrap.appendChild(document.getElementById('t-'+c+'-'+k).content.cloneNode(true));
     fig.appendChild(wrap);
     return fig;
   }
-  function cap(fig, t){ var f=document.createElement('figcaption'); f.textContent=t; fig.appendChild(f); return fig; }
-  function screenName(c,k){ return (k==='dk'?'ПК':'Телефон')+' · '+c.screens[k]; }
+  function cap(fig, t, note, n){
+    var f=document.createElement('figcaption');
+    f.innerHTML=(n?'<span class="n">'+n+'</span>':'')+'<span><b>'+esc(t)+'</b>'+(note?'<br>'+esc(note):'')+'</span>';
+    fig.appendChild(f); return fig;
+  }
+  function screenName(c,k){ return (isDk(k)?'ПК':'Телефон')+' · '+c.screens[k]; }
+  function li(a){ return a.map(function(t){return '<li>'+esc(t)+'</li>'}).join(''); }
 
   function render(){
     var c=byId(C,st.c), s=byId(S,st.s);
     seg('c-mode', MODES.map(function(m){return {v:m[0],html:m[1]}}), st.mode, 'mode');
-    seg('c-concept', C.map(function(x,i){return {v:x.id,html:(i+1)+'. '+esc(x.name)}}), st.c, 'c');
+    seg('c-concept', C.map(function(x){return {v:x.id,html:esc(cname(x)),star:x.star}}), st.c, 'c');
     seg('c-style', S.map(function(x){return {v:x.id,html:swatch(x)+esc(x.name)}}), st.s, 's');
     seg('c-screen', SCR.map(function(x){return {v:x[0],html:x[1]}}), st.scr, 'scr');
     document.getElementById('w-concept').hidden = st.mode==='concepts';
@@ -153,12 +168,13 @@ kbd{font:inherit;font-size:11px;padding:1px 6px;border:1px solid #CBD0C8;border-
     var scrTxt = {ph1:'главный экран телефона', ph2:'второй экран телефона', dk:'экран ПК'}[st.scr];
     stage.innerHTML='';
     if(st.mode==='concepts'){
-      now.innerHTML='Сейчас: <b>4 концепции</b> в стиле <b>«'+esc(s.name)+'»</b>, '+scrTxt+'. Сравните, как устроены экраны; стиль меняется сверху.';
+      now.innerHTML='Сейчас: <b>все концепции</b> в стиле <b>«'+esc(s.name)+'»</b>, '+scrTxt+'. Сравните, как устроены экраны.';
       kw.textContent='другой стиль';
-      var g=document.createElement('div'); g.className='cols '+(st.scr==='dk'?'c2':'c4');
-      C.forEach(function(x,i){
-        var col=document.createElement('section'); col.setAttribute('aria-label',x.name);
-        col.innerHTML='<div class="col-h"><span class="k">Концепция '+(i+1)+' · '+esc(x.tag)+'</span><div class="hrow"><h2>'+esc(x.name)+'</h2><a class="open" href="'+href({mode:'pair',c:x.id})+'">Целиком →</a></div><p title="'+esc(x.idea)+'">'+esc(x.idea)+'</p></div>';
+      var g=document.createElement('div'); g.className='cols'+(st.scr==='dk'?' c2':'');
+      if(st.scr!=='dk') g.style.gridTemplateColumns='repeat('+C.length+',minmax(0,1fr))';
+      C.forEach(function(x){
+        var col=document.createElement('section'); col.setAttribute('aria-label',x.name); if(x.star) col.className='is-star';
+        col.innerHTML='<div class="col-h"><span class="k">'+esc(x.tag)+'</span><div class="hrow"><h2>'+esc(cname(x))+'</h2><a class="open" href="'+href({mode:'pair',c:x.id})+'">Целиком →</a></div><p title="'+esc(x.idea)+'">'+esc(x.idea)+'</p></div>';
         col.appendChild(cap(shot(x.id,st.s,st.scr), screenName(x,st.scr)));
         g.appendChild(col);
       });
@@ -175,19 +191,20 @@ kbd{font:inherit;font-size:11px;padding:1px 6px;border:1px solid #CBD0C8;border-
       });
       stage.appendChild(g2);
     } else {
-      now.innerHTML='Сейчас: концепция <b>«'+esc(c.name)+'»</b> в стиле <b>«'+esc(s.name)+'»</b> — все три экрана.';
+      now.innerHTML='Сейчас: концепция <b>«'+esc(c.name)+'»</b> в стиле <b>«'+esc(s.name)+'»</b> — все экраны'+(c.notes?' по порядку использования':'')+'.';
       kw.textContent='другой стиль';
       var p=document.createElement('div'); p.className='pair';
-      var li=function(a){return a.map(function(t){return '<li>'+esc(t)+'</li>'}).join('')};
       var side=document.createElement('aside'); side.className='side';
-      side.innerHTML='<div class="blk"><span class="k">Концепция · '+esc(c.tag)+'</span><h2>'+esc(c.name)+'</h2><p>'+esc(c.idea)+'</p><dl><dt>Для кого</dt><dd>'+esc(c.who)+'</dd><dt>На ПК</dt><dd>'+esc(c.pc)+'</dd></dl><h3>Плюсы</h3><ul>'+li(c.pros)+'</ul><h3>Минусы</h3><ul>'+li(c.cons)+'</ul></div>'
-        +'<div class="blk"><span class="k">Стиль</span><h2>'+swatch(s)+esc(s.name)+'</h2><p>'+esc(s.desc)+'</p><div class="col-h" style="margin:0"><div class="traits">'+s.traits.map(function(t){return '<span>'+esc(t)+'</span>'}).join('')+'</div></div></div>';
+      var from = c.from ? '<h3>Что взято из каждой</h3><ul class="from">'+c.from.map(function(f){return '<li><b>'+esc(f[0])+'</b> — '+esc(f[1])+'</li>'}).join('')+'</ul>' : '';
+      var rules = c.rules ? '<h3>Правила, чтобы было удобно</h3><ul>'+li(c.rules)+'</ul>' : '';
+      side.innerHTML='<div class="blk"><span class="k">Концепция · '+esc(c.tag)+'</span><h2>'+esc(cname(c))+'</h2><p>'+esc(c.idea)+'</p>'+from+rules+'<dl><dt>Для кого</dt><dd>'+esc(c.who)+'</dd><dt>На ПК</dt><dd>'+esc(c.pc)+'</dd></dl><h3>Плюсы</h3><ul>'+li(c.pros)+'</ul><h3>Минусы</h3><ul>'+li(c.cons)+'</ul></div>'
+        +'<div class="blk"><span class="k">Стиль · ← → переключают</span><h2>'+swatch(s)+esc(s.name)+'</h2><p>'+esc(s.desc)+'</p></div>';
       var main=document.createElement('div'); main.className='pair-main';
-      main.appendChild(cap(shot(c.id,s.id,'dk'), screenName(c,'dk')));
+      var keys=Object.keys(c.screens), phs=keys.filter(function(k){return !isDk(k)}), dks=keys.filter(isDk), n=0;
       var ph=document.createElement('div'); ph.className='phones';
-      ph.appendChild(cap(shot(c.id,s.id,'ph1'), screenName(c,'ph1')));
-      ph.appendChild(cap(shot(c.id,s.id,'ph2'), screenName(c,'ph2')));
+      phs.forEach(function(k){ n++; ph.appendChild(cap(shot(c.id,s.id,k), screenName(c,k), c.notes&&c.notes[k], c.notes?n:0)); });
       main.appendChild(ph);
+      dks.forEach(function(k){ n++; var f=cap(shot(c.id,s.id,k), screenName(c,k), c.notes&&c.notes[k], c.notes?n:0); f.classList.add('dkf'); main.appendChild(f); });
       p.appendChild(side); p.appendChild(main); stage.appendChild(p);
     }
     fit();
@@ -200,9 +217,10 @@ kbd{font:inherit;font-size:11px;padding:1px 6px;border:1px solid #CBD0C8;border-
     if(st.mode==='pair'){
       var m=stage.querySelector('.pair-main'); if(!m) return;
       var w=m.clientWidth;
-      zoom(m.querySelector('.shot.is-dk'), Math.min(1, w/1440, wide?availH/900:9));
-      var pw = wide ? (w-28)/2 : w;
-      m.querySelectorAll('.phones .shot').forEach(function(s){ zoom(s, Math.min(1, pw/390, wide?(availH-10)/844:9)); });
+      m.querySelectorAll('.shot.is-dk').forEach(function(s){ zoom(s, Math.min(1, w/1440, wide?availH/900:9)); });
+      var phs=m.querySelectorAll('.phones .shot'), per = !wide ? 1 : (phs.length>2 && w<1300 ? 2 : phs.length);
+      var pw = (w - 28*(per-1))/per;
+      phs.forEach(function(s){ zoom(s, Math.min(1, pw/390, wide?(availH-60)/844:9)); });
       return;
     }
     var heads=[].slice.call(stage.querySelectorAll('.col-h')), hh=0;
@@ -211,7 +229,7 @@ kbd{font:inherit;font-size:11px;padding:1px 6px;border:1px solid #CBD0C8;border-
     stage.querySelectorAll('.cols>section').forEach(function(col){
       var s=col.querySelector('.shot'), w=col.clientWidth;
       if(st.scr==='dk') zoom(s, Math.min(1, w/1440));
-      else zoom(s, Math.min(1, w/390, wide ? (availH-hh-14-24)/844 : 9));
+      else zoom(s, Math.min(1, w/390, wide ? (availH-hh-14-40)/844 : 9));
     });
   }
   function cycle(d){

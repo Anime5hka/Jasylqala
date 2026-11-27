@@ -167,3 +167,4 @@
 .st-herb .scr .sec{font-family:var(--font-display);font-style:italic;text-transform:none;letter-spacing:0;font-size:15px;font-weight:500;color:var(--ink2)}
 .st-herb .scr .tag{font-family:var(--font-display);font-style:italic;font-weight:500;font-size:13px}
 .st-herb .scr .card{border-style:solid;box-shadow:3px 3px 0 var(--sf3)}
+.st-herb .scr .btn.sm{font-size:12px;letter-spacing:.05em}
