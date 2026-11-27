@@ -11,7 +11,8 @@
 [![Render](https://img.shields.io/badge/Deploy-Render-46E3B7?logo=render&logoColor=black)](https://render.com)
 
 **Сайт:** https://jasylqala.onrender.com · **API:** https://jasylqala-api.onrender.com  
-Задание — [CASE_02.md](./CASE_02.md), текущий план и состояние работ — [PLAN.md](./PLAN.md).
+Задание — [CASE_02.md](./CASE_02.md), текущий план и состояние работ — [PLAN.md](./PLAN.md).  
+**Макеты нового дизайна:** https://jasylqala.onrender.com/designs.html — 5 концепций × 4 стиля, на телефоне и ПК.
 
 ---
 
@@ -64,13 +65,16 @@ jasylqala/
 │   │       ├── ml_predictor.py  # Запасная оценка по цвету
 │   │       └── storage.py    # Проверка фото, загрузка в Supabase Storage
 │   └── tests/                # pytest
+├── design/concepts/          # Макеты редизайна → frontend/public/designs.html (см. PLAN.md, раздел 7)
 ├── frontend/                 # PWA (React + Vite + TypeScript)
 │   ├── src/
 │   │   ├── components/       # TreeMap, AddTreeModal, LocationPicker, TreePassportModal, OfflinePanel
 │   │   ├── offline/          # IndexedDB, офлайн-карта, оценка по цвету без сети
 │   │   ├── pilot.ts          # Копия границы квартала (тест сверяет с backend)
 │   │   └── utils/image.ts    # Сжатие фото до 1600px перед отправкой
-│   └── public/models/        # Параметры офлайн-оценки по цвету
+│   └── public/
+│       ├── models/           # Параметры офлайн-оценки по цвету
+│       └── designs.html      # Страница сравнения макетов (генерируется, руками не править)
 ├── Dockerfile                # Образ backend для Render
 ├── docker-compose.yml        # Локальный стек (PostGIS + backend)
 ├── render.yaml               # Описание сервисов Render
