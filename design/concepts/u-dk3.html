@@ -1,0 +1,67 @@
+<div class="scr dk col" style="background:var(--sf)">
+  <header class="row g16" style="height:60px;flex:none;padding:0 16px;border-bottom:1px solid var(--line)">
+    <div class="row g10" style="width:288px">
+      <div style="width:36px;height:36px;border-radius:var(--r-s);background:var(--pri);color:var(--on-pri);display:flex;align-items:center;justify-content:center">[[i:tree:20]]</div>
+      <div class="col"><span class="bb">Jasylqala</span><span class="xs mut">Зелёный фонд Актау</span></div>
+    </div>
+    <div class="input" style="width:520px">[[i:search:18]]Поиск: вид, № с таблички, микрорайон, задача</div>
+    <div class="grow"></div>
+    <span class="chip ok"><span class="ring" style="width:8px;height:8px;background:var(--good)"></span>Онлайн</span>
+    <button type="button" class="btn sm o">[[i:download:16]] Экспорт CSV</button>
+    <button type="button" class="btn sm p">[[i:plus:16:2.6]] Дерево</button>
+  </header>
+
+  <div class="grow row" style="align-items:stretch;min-height:0">
+    <section aria-label="Карта" class="grow" style="position:relative;overflow:hidden">
+      [[map:{"w":1020,"h":840,"seed":9,"ms":1.1,"tasks":false,"pin":true,"pilotLabel":true}]]
+      <div class="abs card row g10" style="left:50%;transform:translateX(-50%);top:16px;padding:10px 16px;box-shadow:0 4px 14px var(--shc)">
+        <span style="color:var(--pri)">[[i:pin:20]]</span>
+        <span class="b">Кликните по карте на месте дерева</span><span class="sm mut">· метку можно перетащить</span>
+      </div>
+      <div class="abs col g8" style="right:14px;bottom:14px;align-items:flex-end">
+        <div class="card col" style="border-radius:var(--r);overflow:hidden"><button type="button" class="ib" aria-label="Приблизить">[[i:plus:20]]</button><div class="hr"></div><button type="button" class="ib" aria-label="Отдалить">[[i:minus:20]]</button></div>
+        <div class="card row" style="border-radius:var(--r);padding:3px"><span class="sm b" style="padding:6px 10px;border-radius:var(--r-xs);background:var(--sf2)">Схема</span><span class="sm mut" style="padding:6px 10px">Спутник</span></div>
+      </div>
+    </section>
+
+    <aside aria-label="Новое дерево" class="col" style="width:420px;flex:none;border-left:1px solid var(--line)">
+      <div class="row between" style="padding:16px 20px 6px">
+        <div class="col"><h2 style="font-size:calc(22px * var(--hs));font-weight:var(--hw);letter-spacing:var(--hls)">Новое дерево</h2><span class="sm mut">Внесение с компьютера</span></div>
+        <button type="button" class="ib" aria-label="Закрыть">[[i:x:20]]</button>
+      </div>
+      <div class="col g12" style="padding:8px 20px 0">
+        <div class="row g12" style="padding:10px;border-radius:var(--r);border:1px dashed var(--mut2)">
+          <div class="ph-img" style="width:72px;height:72px;flex:none;border-radius:var(--r-s);overflow:hidden">[[photo:{"w":72,"h":72,"v":1}]]</div>
+          <div class="grow col g4"><span class="b">IMG_2041.jpg</span><span class="xs mut">с телефона бригады · сжато до 1600 px</span><span class="sm b" style="color:var(--pri)">Заменить файл</span></div>
+        </div>
+        <span class="xs mut" style="margin-top:-8px">Перетащите фото сюда или выберите файл. Камера на ПК не нужна.</span>
+
+        <div class="col g6">
+          <span class="lbl">Вид</span>
+          <div class="input row between" style="background:var(--sf)"><span class="b">Карагач · <span class="it" style="font-weight:400">Ulmus pumila</span></span><span class="chip ok" style="height:24px">Pl@ntNet 82 %</span></div>
+        </div>
+        <div class="row g12">
+          <div class="col g6" style="width:120px"><span class="lbl">Высота</span><div class="input" style="background:var(--sf)"><span class="b">6,5 м</span></div></div>
+          <div class="col g6 grow"><span class="lbl">Состояние</span>
+            <div class="row g6"><span class="chip on">[[i:check:12:3]] Хорошее</span><span class="chip">Среднее</span><span class="chip">Слабое</span></div>
+          </div>
+        </div>
+
+        <div class="col g6">
+          <span class="lbl">Место</span>
+          <div class="col g4" style="padding:10px 12px;border-radius:var(--r);background:var(--sf2)">
+            <div class="row between"><span class="b">10 микрорайон</span><span class="xs mut">точка с карты</span></div>
+            <span class="sm" style="font-family:var(--font-num)">43.65182, 51.15790</span>
+            <span class="xs mut row g6">[[i:check:12:3]] В пределах пилота · рядом в 5 м деревьев нет</span>
+          </div>
+          <span class="xs mut">GPS компьютера не используется: по интернету он ошибается на километры.</span>
+        </div>
+      </div>
+      <div class="grow"></div>
+      <div class="row g8" style="padding:14px 20px 18px;border-top:1px solid var(--line)">
+        <button type="button" class="btn o" style="flex:1">Отмена</button>
+        <button type="button" class="btn p" style="flex:2">[[i:check:18:2.6]] Сохранить паспорт</button>
+      </div>
+    </aside>
+  </div>
+</div>

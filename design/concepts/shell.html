@@ -191,9 +191,11 @@ kbd{font:inherit;font-size:11px;padding:1px 6px;border-radius:5px;background:rgb
     var wide = innerWidth>=900, W = stage.clientWidth - (wide?48:24), availH = innerHeight - top.offsetHeight - 110;
     var grid = stage.querySelector('.grid'); if(!grid) return;
     if(st.mode==='pair'){
-      var n=+grid.dataset.n, per = !wide ? 1 : (n>2 && W<1250 ? 2 : n);
-      // телефоны — колонками по своей ширине, по центру (без пустоты между ними)
-      grid.style.gridTemplateColumns='repeat('+per+',max-content)'; grid.style.justifyContent='center'; grid.style.columnGap='40px';
+      var n=+grid.dataset.n, per = !wide ? 1 : n, small=function(p){ return (W-40*(p-1))/p/390 < 0.7; };
+      // все телефоны в ряд, пока они не мельче 70 %; иначе в два ряда. Неполный ряд — по центру
+      if(per>2 && small(per)) per=Math.ceil(n/2);
+      while(per>1 && small(per)) per--;
+      grid.style.display='flex'; grid.style.flexWrap='wrap'; grid.style.justifyContent='center'; grid.style.gap='34px 40px';
       var pw=(W-40*(per-1))/per;
       grid.querySelectorAll('.shot').forEach(function(s){ zoom(s, Math.min(1, pw/390, wide?availH/844:9)); });
       stage.querySelectorAll('.dk-list .shot').forEach(function(s){ zoom(s, Math.min(1, W/1440, wide?(availH+40)/900:9)); });
