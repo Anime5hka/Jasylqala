@@ -301,5 +301,5 @@ Chrome через DevTools Protocol (подмена геолокации, кли
   --raw <tmp>/raw --style night`, затем `node design/concepts/shots.mjs <tmp>/raw <tmp>/png`
   (headless Chrome, печатает `OUT OF BOUNDS`). Единственное ожидаемое срабатывание — `r-ph2`:
   лента видов там намеренно уходит за край.
-- `vite.config.ts`: `navigateFallbackDenylist: [/^/designs/]` — иначе service worker
+- `vite.config.ts`: `navigateFallbackDenylist: [/^\/designs/]` — иначе service worker
   подменяет страницу приложением. Если открывается старая версия — Ctrl+F5.
