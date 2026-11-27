@@ -3,6 +3,7 @@ import { CheckCircle2, CloudDownload, Smartphone, Database, HardDrive, Layers, R
 import { downloadOfflineBundle, downloadOfflinePart, getParts, type BundleProgress } from "../offline/bundle";
 import type { OfflineBundleStatus, OfflinePart } from "../types";
 import { useInstallApp } from "../utils/install";
+import type { DeviceMode } from "../device";
 
 interface OfflinePanelProps {
   status: OfflineBundleStatus;
@@ -13,6 +14,8 @@ interface OfflinePanelProps {
   onClose: () => void;
   onStatusChange: (status: OfflineBundleStatus) => void;
   onSyncNow: () => Promise<void>;
+  /** На ПК не предлагаем установку и скачивание — только отправку оставшейся очереди */
+  mode?: DeviceMode;
 }
 
 export function OfflinePanel({
@@ -23,7 +26,9 @@ export function OfflinePanel({
   onClose,
   onStatusChange,
   onSyncNow,
+  mode = "field",
 }: OfflinePanelProps) {
+  const office = mode === "office";
   const [downloading, setDownloading] = useState(false);
   const [syncing, setSyncing] = useState(false);
   const [progress, setProgress] = useState<BundleProgress | null>(null);
@@ -65,9 +70,24 @@ export function OfflinePanel({
 
   const parts = getParts(status);
   const partRows: Array<{ id: OfflinePart; title: string; hint: string; icon: typeof Layers }> = [
-    { id: "data", title: "База деревьев", hint: `${status.treesCount} паспортов · лёгкая`, icon: Database },
-    { id: "model", title: "Нейросеть", hint: "определение вида без интернета", icon: HardDrive },
-    { id: "map", title: "Карта Актау", hint: `${status.tilesCount} фрагментов · самая тяжёлая`, icon: Layers },
+    {
+      id: "data",
+      title: "База деревьев",
+      hint: `Паспорта${status.treesCount ? ` (${status.treesCount})` : ""}, справочник видов и задачи. Без неё в поле не видно уже внесённых деревьев и нельзя закрыть задачу. Обновляйте перед выездом.`,
+      icon: Database,
+    },
+    {
+      id: "map",
+      title: "Карта Актау",
+      hint: `Подложка карты: весь город крупно и пилотный 10 мкр подробно, до дворов${status.tilesCount ? ` (${status.tilesCount} фрагментов)` : ""}. Без неё без сети вместо карты серый фон. Самая тяжёлая часть — качайте по Wi‑Fi.`,
+      icon: Layers,
+    },
+    {
+      id: "model",
+      title: "Подсказка вида без сети",
+      hint: "Грубая оценка вида по цветам фото, файл 2 КБ. Это не нейросеть: с интернетом вид определяет Pl@ntNet, а без сети эта подсказка только помечается «предварительная». Своя нейросеть появится после сбора 300 фото.",
+      icon: HardDrive,
+    },
   ];
 
   const handleSync = async () => {
@@ -104,9 +124,12 @@ export function OfflinePanel({
         </div>
 
         <p className="muted" style={{ marginTop: 0 }}>
-          Сначала установите приложение, затем при необходимости докачайте тяжёлые части по отдельности: базу деревьев, нейросеть и карту Актау.
+          {office
+            ? "На компьютере офлайн-пакет не нужен. Здесь можно отправить записи, которые остались в памяти браузера."
+            : "Чтобы работать там, где нет связи: установите приложение и до выезда скачайте три части ниже. Новые деревья и задачи без сети сохраняются в телефон и отправятся сами, когда появится интернет."}
         </p>
 
+        {!office && (<>
         {/* Install App */}
         <div className="offline-status-card" data-testid="install-card">
           <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
@@ -161,6 +184,8 @@ export function OfflinePanel({
           ))}
         </div>
 
+        </>)}
+
         {/* Progress Bar */}
         {progress && (
           <div className="progress-wrap" data-testid="offline-progress">
@@ -177,6 +202,7 @@ export function OfflinePanel({
         {error && <div className="alert-error">{error}</div>}
 
         {/* Download Action */}
+        {!office && (
         <button
           type="button"
           className="btn-primary btn-full"
@@ -184,8 +210,9 @@ export function OfflinePanel({
           onClick={handleDownload}
         >
           <CloudDownload size={18} />
-          {downloading ? "Загрузка..." : status.ready ? "Обновить всё" : "Скачать офлайн"}
+          {downloading ? "Загрузка..." : status.ready ? "Обновить всё" : "Скачать всё сразу"}
         </button>
+        )}
 
         {/* Pending Sync Section */}
         {pendingCount + pendingTasksCount > 0 && (

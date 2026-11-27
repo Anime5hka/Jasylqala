@@ -99,7 +99,7 @@ async function fetchData(onProgress?: Progress): Promise<number> {
 }
 
 async function fetchModel(onProgress?: Progress): Promise<void> {
-  onProgress?.({ stage: "model", percent: 50, message: "Сохраняем нейросеть для офлайна..." });
+  onProgress?.({ stage: "model", percent: 50, message: "Сохраняем подсказку вида для офлайна..." });
   if (typeof caches !== "undefined") {
     const modelCache = await caches.open("jasylqala-ml-model");
     await modelCache.add("/models/species_weights.json");

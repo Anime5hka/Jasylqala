@@ -15,6 +15,7 @@ import type { ConditionType, SpeciesInfo, SpeciesPrediction, Tree } from "../typ
 import { PILOT, duplicateRadiusM, findNearbyTrees, isInPilot } from "../pilot";
 import { LocationPicker } from "./LocationPicker";
 import { districtName, districtOf } from "../districts";
+import type { DeviceMode } from "../device";
 
 /** Достаточная точность GPS — дальше не ждём */
 const GPS_GOOD_ACCURACY_M = 8;
@@ -42,6 +43,8 @@ interface AddTreeModalProps {
   onCreated: (savedOffline: boolean) => void;
   /** Уже внесённые деревья — для предупреждения о дубле */
   existingTrees?: Tree[];
+  /** office — с ПК: без GPS (по IP он ошибается на километры), точка ставится на карте */
+  mode?: DeviceMode;
 }
 
 export function AddTreeModal({
@@ -50,7 +53,9 @@ export function AddTreeModal({
   onClose,
   onCreated,
   existingTrees = NO_TREES,
+  mode = "field",
 }: AddTreeModalProps) {
+  const office = mode === "office";
   const [species, setSpecies] = useState(speciesCatalog[0]?.name_ru || "Карагач (Вяз приземистый)");
   const [heightM, setHeightM] = useState("4.5");
   const [condition, setCondition] = useState<ConditionType>("good");
@@ -169,11 +174,13 @@ export function AddTreeModal({
     }, GPS_WATCH_MS);
   }, [stopWatch]);
 
-  // Запрашиваем GPS сразу при открытии формы — нельзя полагаться на то, что нажмут кнопку
+  // В поле запрашиваем GPS сразу при открытии формы — нельзя полагаться на то, что нажмут кнопку.
+  // На ПК не запрашиваем: браузер определит место по IP с ошибкой в километры.
   useEffect(() => {
-    handleLocate();
+    if (!office) handleLocate();
+    else setGpsStatus("Кликните по карте на месте дерева или введите координаты");
     return stopWatch;
-  }, [handleLocate, stopWatch]);
+  }, [handleLocate, stopWatch, office]);
 
   // Точку уточнили на карте: это точнее GPS, поэтому поиск спутников останавливаем
   const handlePickOnMap = (lat: number, lon: number) => {
@@ -394,8 +401,9 @@ export function AddTreeModal({
             <label className="upload-box">
               <Camera size={24} />
               <div style={{ textAlign: "center" }}>
-                <strong>Фото с камеры или галереи</strong>
+                <strong>{office ? "Фото из файла" : "Фото с камеры или галереи"}</strong>
                 <div style={{ fontSize: 12, color: "var(--color-text-muted)" }}>
+                  {office && "Снимок с телефона или фотоаппарата • "}
                   Автоматическое сжатие до 1600px • Анализ вида
                 </div>
               </div>
@@ -600,16 +608,18 @@ export function AddTreeModal({
           {/* GPS Location Block */}
           <div className="gps-block">
             <div className="gps-header">
-              <span>Координаты (GPS)</span>
-              <button
-                type="button"
-                className="btn-secondary btn-sm"
-                onClick={handleLocate}
-                disabled={locating}
-              >
-                <MapPin size={14} color="var(--color-primary)" />
-                {locating ? "Ищем..." : "Найти меня"}
-              </button>
+              <span>{office ? "Место дерева" : "Координаты (GPS)"}</span>
+              {!office && (
+                <button
+                  type="button"
+                  className="btn-secondary btn-sm"
+                  onClick={handleLocate}
+                  disabled={locating}
+                >
+                  <MapPin size={14} color="var(--color-primary)" />
+                  {locating ? "Ищем..." : "Найти меня"}
+                </button>
+              )}
             </div>
             {gpsStatus && (
               <span className="muted" style={{ fontSize: 12 }}>

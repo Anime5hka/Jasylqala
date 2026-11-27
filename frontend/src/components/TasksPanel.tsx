@@ -4,6 +4,7 @@ import type { OpenTaskItem } from "../offline/tasks";
 import { distanceM, isInPilot } from "../pilot";
 import { districtOf } from "../districts";
 import type { TaskType, Tree } from "../types";
+import type { DeviceMode } from "../device";
 
 interface TasksPanelProps {
   items: OpenTaskItem[];
@@ -12,6 +13,8 @@ interface TasksPanelProps {
   onOpenTree: (tree: Tree) => void;
   /** Для тестов: «сейчас» */
   now?: number;
+  /** На ПК нет сортировки «Рядом со мной» — GPS компьютера бесполезен */
+  mode?: DeviceMode;
 }
 
 const TASK_LABELS: Record<TaskType, string> = {
@@ -42,7 +45,7 @@ function formatDistance(m: number): string {
 type SortMode = "oldest" | "nearest";
 type GeoState = { status: "idle" | "locating" | "error"; message?: string } | { status: "ok"; lat: number; lon: number };
 
-export function TasksPanel({ items, onClose, onOpenTree, now = Date.now() }: TasksPanelProps) {
+export function TasksPanel({ items, onClose, onOpenTree, now = Date.now(), mode = "field" }: TasksPanelProps) {
   const [typeFilter, setTypeFilter] = useState<TaskType | "">("");
   const [pilotOnly, setPilotOnly] = useState(false);
   const [sort, setSort] = useState<SortMode>("oldest");
@@ -134,14 +137,16 @@ export function TasksPanel({ items, onClose, onOpenTree, now = Date.now() }: Tas
           >
             Давно ждут
           </button>
-          <button
-            type="button"
-            className={`chip ${sort === "nearest" ? "chip-active" : ""}`}
-            aria-pressed={sort === "nearest"}
-            onClick={sortNearest}
-          >
-            <LocateFixed size={14} /> {geo.status === "locating" ? "Ищем вас..." : "Рядом со мной"}
-          </button>
+          {mode === "field" && (
+            <button
+              type="button"
+              className={`chip ${sort === "nearest" ? "chip-active" : ""}`}
+              aria-pressed={sort === "nearest"}
+              onClick={sortNearest}
+            >
+              <LocateFixed size={14} /> {geo.status === "locating" ? "Ищем вас..." : "Рядом со мной"}
+            </button>
+          )}
           <label className="chip chip-toggle">
             <input type="checkbox" checked={pilotOnly} onChange={(e) => setPilotOnly(e.target.checked)} />
             Только пилотный квартал

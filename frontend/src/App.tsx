@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { CheckCircle2, ClipboardList, CloudDownload, Plus, Trees, Wifi, WifiOff } from "lucide-react";
+import { CheckCircle2, ClipboardList, CloudDownload, Download, Monitor, Plus, Smartphone, Trees, Wifi, WifiOff } from "lucide-react";
+import { useDeviceMode } from "./device";
+import { downloadCsv } from "./utils/csv";
 import { fetchSpecies, fetchTasks, fetchTrees, pingServer } from "./api";
 import { AddTreeModal } from "./components/AddTreeModal";
 import { OfflinePanel } from "./components/OfflinePanel";
@@ -53,6 +55,8 @@ export function App() {
     tilesCount: 0,
   });
   const [toast, setToast] = useState<string | null>(null);
+  const [mode, setMode] = useDeviceMode();
+  const office = mode === "office";
 
   const showToast = useCallback((msg: string) => {
     setToast(msg);
@@ -211,7 +215,7 @@ export function App() {
   };
 
   return (
-    <div className="app-shell">
+    <div className={`app-shell mode-${mode}`} data-mode={mode}>
       {/* Top Header / Control HUD */}
       <header className="topbar">
         <div className="brand" onClick={() => loadData()}>
@@ -269,11 +273,28 @@ export function App() {
             <span>Задачи{openItems.length > 0 ? ` (${openItems.length})` : ""}</span>
           </button>
 
+          {office && (
+            <button
+              type="button"
+              className="btn-secondary"
+              onClick={() => {
+                downloadCsv(allTrees);
+                showToast("Таблица деревьев скачана (CSV для Excel)");
+              }}
+              title="Все паспорта деревьев таблицей для Excel"
+            >
+              <Download size={16} />
+              <span>Экспорт CSV</span>
+            </button>
+          )}
+
+          {/* Офлайн-пакет нужен в поле; на ПК — только если в памяти остались неотправленные записи */}
+          {(!office || pendingTrees.length + pendingOps.length > 0) && (
           <button
             type="button"
             className={`btn-secondary ${bundleStatus.ready ? "btn-ready" : ""}`}
             onClick={() => setShowOfflinePanel(true)}
-            title="Офлайн карта и база данных"
+            title="Работа без интернета: карта, база деревьев, подсказка вида"
           >
             <CloudDownload size={16} />
             <span>
@@ -283,6 +304,7 @@ export function App() {
                 : ""}
             </span>
           </button>
+          )}
 
           <button
             type="button"
@@ -290,6 +312,16 @@ export function App() {
             onClick={() => setShowAddModal(true)}
           >
             <Plus size={16} /> Дерево
+          </button>
+
+          <button
+            type="button"
+            className="icon-btn mode-toggle"
+            onClick={() => setMode(office ? "field" : "office")}
+            title={office ? "Режим ПК. Переключить на режим телефона (камера, GPS, офлайн)" : "Режим телефона. Переключить на режим ПК (точка на карте, экспорт)"}
+            aria-label={office ? "Переключить на режим телефона" : "Переключить на режим ПК"}
+          >
+            {office ? <Monitor size={18} /> : <Smartphone size={18} />}
           </button>
         </div>
       </header>
@@ -306,6 +338,7 @@ export function App() {
       </main>
 
       {/* Mobile Floating Action Button (FAB) */}
+      {!office && (
       <button
         type="button"
         className="mobile-fab"
@@ -315,6 +348,7 @@ export function App() {
         <Plus size={20} />
         <span>Дерево</span>
       </button>
+      )}
 
       {/* Toast notifications */}
       {toast && (
@@ -348,6 +382,7 @@ export function App() {
           speciesCatalog={speciesCatalog}
           isOnline={isOnline}
           existingTrees={allTrees}
+          mode={mode}
           onClose={() => setShowAddModal(false)}
           onCreated={async (savedOffline) => {
             setShowAddModal(false);
@@ -367,6 +402,7 @@ export function App() {
       {showTasks && (
         <TasksPanel
           items={openItems}
+          mode={mode}
           onClose={() => setShowTasks(false)}
           onOpenTree={(tree) => {
             setShowTasks(false);
@@ -383,6 +419,7 @@ export function App() {
           pendingCount={pendingTrees.length}
           pendingTasksCount={pendingOps.length}
           isOnline={isOnline}
+          mode={mode}
           onClose={() => setShowOfflinePanel(false)}
           onStatusChange={(next) => setBundleStatus(next)}
           onSyncNow={handleSyncNow}

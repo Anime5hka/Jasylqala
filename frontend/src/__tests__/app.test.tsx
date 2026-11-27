@@ -295,7 +295,7 @@ describe("OfflinePanel", () => {
     );
 
     fireEvent.click(
-      screen.getByRole("button", { name: /Скачать офлайн/i })
+      screen.getByRole("button", { name: /Скачать всё сразу/i })
     );
 
     await waitFor(() => {
@@ -324,7 +324,7 @@ describe("OfflinePanel", () => {
         onSyncNow={vi.fn()}
       />
     );
-    fireEvent.click(screen.getByRole("button", { name: /Скачать: Нейросеть/i }));
+    fireEvent.click(screen.getByRole("button", { name: /Скачать: Подсказка вида без сети/i }));
     await waitFor(() => expect(onStatusChange).toHaveBeenCalled());
     expect(spy).toHaveBeenCalledWith("model", expect.any(Function));
   });
