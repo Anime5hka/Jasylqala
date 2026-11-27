@@ -49,7 +49,7 @@ describe("режимы ПК и телефона", () => {
 
   it("ПК: GPS не запрашивается, точка ставится на карте, фото из файла", () => {
     const watch = mockGeolocation();
-    render(<AddTreeModal speciesCatalog={SPECIES} isOnline mode="office" onClose={vi.fn()} onCreated={vi.fn()} />);
+    render(<AddTreeModal speciesCatalog={SPECIES} isOnline office onClose={vi.fn()} onCreated={vi.fn()} />);
     expect(watch).not.toHaveBeenCalled();
     expect(screen.queryByRole("button", { name: /Найти меня|Ищем/ })).toBeNull();
     expect(screen.getByText(/Кликните по карте на месте дерева/)).toBeInTheDocument();
@@ -59,14 +59,14 @@ describe("режимы ПК и телефона", () => {
   it("ПК: в задачах нет сортировки «Рядом со мной»", () => {
     const { rerender } = render(<TasksPanel items={[]} onClose={vi.fn()} onOpenTree={vi.fn()} />);
     expect(screen.getByRole("button", { name: /Рядом со мной/ })).toBeInTheDocument();
-    rerender(<TasksPanel items={[]} mode="office" onClose={vi.fn()} onOpenTree={vi.fn()} />);
+    rerender(<TasksPanel items={[]} office onClose={vi.fn()} onOpenTree={vi.fn()} />);
     expect(screen.queryByRole("button", { name: /Рядом со мной/ })).toBeNull();
   });
 
   it("ПК: в офлайн-панели нет скачивания и установки", () => {
     render(
       <OfflinePanel status={{ ready: false, downloadedAt: null, treesCount: 0, tilesCount: 0 }} pendingCount={2}
-        isOnline mode="office" onClose={vi.fn()} onStatusChange={vi.fn()} onSyncNow={vi.fn()} />
+        isOnline office onClose={vi.fn()} onStatusChange={vi.fn()} onSyncNow={vi.fn()} />
     );
     expect(screen.queryByRole("button", { name: /Скачать/ })).toBeNull();
     expect(screen.queryByTestId("install-card")).toBeNull();

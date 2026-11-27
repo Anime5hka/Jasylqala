@@ -1,4 +1,11 @@
 export type ConditionType = "good" | "fair" | "poor";
+
+/** Подписи состояния — одни и те же в паспорте и в выгрузке */
+export const CONDITION_LABELS: Record<string, string> = {
+  good: "Хорошее",
+  fair: "Среднее",
+  poor: "Слабое",
+};
 export type TaskType = "watering" | "pruning" | "inspection";
 export type TaskStatusType = "pending" | "in_progress" | "done";
 

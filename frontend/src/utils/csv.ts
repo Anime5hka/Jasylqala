@@ -1,10 +1,10 @@
 import { districtName, districtOf } from "../districts";
-import type { Tree } from "../types";
+import { CONDITION_LABELS, type Tree } from "../types";
 
-const CONDITION_RU: Record<string, string> = { good: "хорошее", fair: "среднее", poor: "слабое" };
-
+/** Excel выполняет ячейку, начинающуюся с = + - @, как формулу: заметки пишут люди, поэтому экранируем */
 function cell(v: string | number | null | undefined): string {
-  const s = v === null || v === undefined ? "" : String(v);
+  let s = v === null || v === undefined ? "" : String(v);
+  if (typeof v === "string" && /^[=+\-@\t\r]/.test(s)) s = "'" + s;
   return /[";\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 }
 
@@ -23,7 +23,7 @@ export function treesToCsv(trees: Tree[]): string {
         t.id,
         t.species,
         String(t.height_m).replace(".", ","),
-        CONDITION_RU[t.condition] ?? t.condition,
+        CONDITION_LABELS[t.condition]?.toLowerCase() ?? t.condition,
         d ? districtName(d) : "",
         t.latitude.toFixed(6),
         t.longitude.toFixed(6),

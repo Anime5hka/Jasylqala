@@ -15,7 +15,6 @@ import type { ConditionType, SpeciesInfo, SpeciesPrediction, Tree } from "../typ
 import { PILOT, duplicateRadiusM, findNearbyTrees, isInPilot } from "../pilot";
 import { LocationPicker } from "./LocationPicker";
 import { districtName, districtOf } from "../districts";
-import type { DeviceMode } from "../device";
 
 /** Достаточная точность GPS — дальше не ждём */
 const GPS_GOOD_ACCURACY_M = 8;
@@ -43,8 +42,8 @@ interface AddTreeModalProps {
   onCreated: (savedOffline: boolean) => void;
   /** Уже внесённые деревья — для предупреждения о дубле */
   existingTrees?: Tree[];
-  /** office — с ПК: без GPS (по IP он ошибается на километры), точка ставится на карте */
-  mode?: DeviceMode;
+  /** С ПК: без GPS (по IP он ошибается на километры), точка ставится на карте */
+  office?: boolean;
 }
 
 export function AddTreeModal({
@@ -53,9 +52,8 @@ export function AddTreeModal({
   onClose,
   onCreated,
   existingTrees = NO_TREES,
-  mode = "field",
+  office = false,
 }: AddTreeModalProps) {
-  const office = mode === "office";
   const [species, setSpecies] = useState(speciesCatalog[0]?.name_ru || "Карагач (Вяз приземистый)");
   const [heightM, setHeightM] = useState("4.5");
   const [condition, setCondition] = useState<ConditionType>("good");
@@ -81,7 +79,9 @@ export function AddTreeModal({
   } | null>(null);
   const photoSeqRef = useRef(0);
   const speciesTouchedRef = useRef(false);
-  const [gpsStatus, setGpsStatus] = useState<string | null>(null);
+  const [gpsStatus, setGpsStatus] = useState<string | null>(
+    office ? "Кликните по карте на месте дерева или введите координаты" : null
+  );
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -178,7 +178,6 @@ export function AddTreeModal({
   // На ПК не запрашиваем: браузер определит место по IP с ошибкой в километры.
   useEffect(() => {
     if (!office) handleLocate();
-    else setGpsStatus("Кликните по карте на месте дерева или введите координаты");
     return stopWatch;
   }, [handleLocate, stopWatch, office]);
 
@@ -281,7 +280,11 @@ export function AddTreeModal({
     const h = Number(heightM);
 
     if (!coordsValid) {
-      setError("Нет координат: дождитесь GPS, нажмите «Найти меня» или введите вручную");
+      setError(
+        office
+          ? "Нет координат: кликните по карте на месте дерева или введите вручную"
+          : "Нет координат: дождитесь GPS, нажмите «Найти меня» или введите вручную"
+      );
       return;
     }
     if (latNum < -90 || latNum > 90 || lonNum < -180 || lonNum > 180) {
@@ -389,7 +392,7 @@ export function AddTreeModal({
 
         {!isOnline && (
           <div className="alert-info">
-            Офлайн: сохранится в телефон (автоматическая синхронизация при появлении сети)
+            Офлайн: сохранится в {office ? "браузер" : "телефон"} (автоматическая синхронизация при появлении сети)
           </div>
         )}
 

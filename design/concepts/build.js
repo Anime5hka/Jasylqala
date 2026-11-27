@@ -150,8 +150,7 @@ function map(o) {
   }
   // метка «дерево здесь» — точка, поставленная кликом по карте (ПК)
   if (o.pin) {
-    const d10p = DISTRICTS.find((d) => d.num === "10");
-    const [lx, ly] = labelAt(d10p.pts);
+    const [lx, ly] = labelAt(d10.pts);
     const [px, py] = Array.isArray(o.pin) ? o.pin : [lx + 0.1, ly - 0.03];
     const x = px * w, y = py * h, q = 12 * s;
     out += `<ellipse cx="${x}" cy="${y}" rx="${5 * s}" ry="${2.2 * s}" style="fill:var(--ink);opacity:.3"/>`;

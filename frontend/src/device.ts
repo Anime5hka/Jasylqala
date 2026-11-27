@@ -10,13 +10,14 @@ import { useCallback, useEffect, useState } from "react";
 export type DeviceMode = "field" | "office";
 
 const STORAGE_KEY = "jasylqala-device-mode";
+/** Тач-экран или узкое окно — признаки телефона/планшета */
+const FIELD_QUERIES = ["(pointer: coarse)", "(max-width: 899px)"];
+const hasMatchMedia = () => typeof window !== "undefined" && typeof window.matchMedia === "function";
 
 /** Тач-экран или узкое окно — поле; мышь и широкий экран — офис. Без matchMedia (тесты, старые браузеры) — поле. */
 export function detectDeviceMode(): DeviceMode {
-  if (typeof window === "undefined" || typeof window.matchMedia !== "function") return "field";
-  const coarse = window.matchMedia("(pointer: coarse)").matches;
-  const narrow = window.matchMedia("(max-width: 899px)").matches;
-  return coarse || narrow ? "field" : "office";
+  if (!hasMatchMedia()) return "field";
+  return FIELD_QUERIES.some((q) => window.matchMedia(q).matches) ? "field" : "office";
 }
 
 function readSaved(): DeviceMode | null {
@@ -33,8 +34,8 @@ export function useDeviceMode(): [DeviceMode, (mode: DeviceMode) => void] {
 
   // Пока режим не выбран вручную — следуем за устройством (например, окно сузили)
   useEffect(() => {
-    if (typeof window === "undefined" || typeof window.matchMedia !== "function") return;
-    const queries = [window.matchMedia("(pointer: coarse)"), window.matchMedia("(max-width: 899px)")];
+    if (!hasMatchMedia()) return;
+    const queries = FIELD_QUERIES.map((q) => window.matchMedia(q));
     const onChange = () => {
       if (!readSaved()) setModeState(detectDeviceMode());
     };

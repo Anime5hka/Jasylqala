@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { CheckCircle2, ClipboardList, CloudDownload, Download, Monitor, Plus, Smartphone, Trees, Wifi, WifiOff } from "lucide-react";
-import { useDeviceMode } from "./device";
+import { Camera, CheckCircle2, ClipboardList, CloudDownload, Download, Monitor, Plus, Smartphone, Trees, Wifi, WifiOff } from "lucide-react";
+import { useDeviceMode, type DeviceMode } from "./device";
 import { downloadCsv } from "./utils/csv";
 import { fetchSpecies, fetchTasks, fetchTrees, pingServer } from "./api";
 import { AddTreeModal } from "./components/AddTreeModal";
@@ -34,6 +34,11 @@ function syncMessage(res: SyncResult, prefix: string): string | null {
 
 const SERVER_RETRY_MS = 30000;
 
+const MODE_TOGGLE: Record<DeviceMode, { title: string }> = {
+  field: { title: "Режим телефона. Переключить на режим ПК (точка на карте, экспорт)" },
+  office: { title: "Режим ПК. Переключить на режим телефона (камера, GPS, офлайн)" },
+};
+
 export function App() {
   const [isOnline, setIsOnline] = useState(
     typeof navigator !== "undefined" ? navigator.onLine : true
@@ -57,6 +62,7 @@ export function App() {
   const [toast, setToast] = useState<string | null>(null);
   const [mode, setMode] = useDeviceMode();
   const office = mode === "office";
+  const pendingTotal = pendingTrees.length + pendingOps.length;
 
   const showToast = useCallback((msg: string) => {
     setToast(msg);
@@ -215,7 +221,7 @@ export function App() {
   };
 
   return (
-    <div className={`app-shell mode-${mode}`} data-mode={mode}>
+    <div className={`app-shell mode-${mode}`}>
       {/* Top Header / Control HUD */}
       <header className="topbar">
         <div className="brand" onClick={() => loadData()}>
@@ -255,71 +261,59 @@ export function App() {
           </select>
         </div>
 
-        {/* Actions */}
+        {/* Actions. На телефоне задачи, внесение и офлайн — в нижней панели, в шапке только статус и режим */}
         <div className="topbar-actions">
-          <span className={`net-pill ${isOnline ? "online" : "offline"}`}>
+          <span className={`net-pill ${isOnline ? "online" : "offline"}`} title={isOnline ? "Онлайн" : "Офлайн"}>
             <span className="pulse-dot" />
             {isOnline ? <Wifi size={13} /> : <WifiOff size={13} />}
-            {isOnline ? "Онлайн" : "Офлайн"}
+            <span className="net-pill-text">{isOnline ? "Онлайн" : "Офлайн"}</span>
           </span>
 
-          <button
-            type="button"
-            className="btn-secondary"
-            onClick={() => setShowTasks(true)}
-            title="Открытые задачи по всем деревьям"
-          >
-            <ClipboardList size={16} />
-            <span>Задачи{openItems.length > 0 ? ` (${openItems.length})` : ""}</span>
-          </button>
-
           {office && (
-            <button
-              type="button"
-              className="btn-secondary"
-              onClick={() => {
-                downloadCsv(allTrees);
-                showToast("Таблица деревьев скачана (CSV для Excel)");
-              }}
-              title="Все паспорта деревьев таблицей для Excel"
-            >
-              <Download size={16} />
-              <span>Экспорт CSV</span>
-            </button>
-          )}
+            <>
+              <button
+                type="button"
+                className="btn-secondary"
+                onClick={() => setShowTasks(true)}
+                title="Открытые задачи по всем деревьям"
+              >
+                <ClipboardList size={16} />
+                <span>Задачи{openItems.length > 0 ? ` (${openItems.length})` : ""}</span>
+              </button>
 
-          {/* Офлайн-пакет нужен в поле; на ПК — только если в памяти остались неотправленные записи */}
-          {(!office || pendingTrees.length + pendingOps.length > 0) && (
-          <button
-            type="button"
-            className={`btn-secondary ${bundleStatus.ready ? "btn-ready" : ""}`}
-            onClick={() => setShowOfflinePanel(true)}
-            title="Работа без интернета: карта, база деревьев, подсказка вида"
-          >
-            <CloudDownload size={16} />
-            <span>
-              {bundleStatus.ready ? "Офлайн ✓" : "Офлайн"}
-              {pendingTrees.length + pendingOps.length > 0
-                ? ` (${pendingTrees.length + pendingOps.length})`
-                : ""}
-            </span>
-          </button>
-          )}
+              <button
+                type="button"
+                className="btn-secondary"
+                onClick={() => {
+                  downloadCsv(allTrees);
+                  showToast("Таблица деревьев скачана (CSV для Excel)");
+                }}
+                title="Все паспорта деревьев таблицей для Excel"
+              >
+                <Download size={16} />
+                <span>Экспорт CSV</span>
+              </button>
 
-          <button
-            type="button"
-            className="btn-primary"
-            onClick={() => setShowAddModal(true)}
-          >
-            <Plus size={16} /> Дерево
-          </button>
+              {/* На ПК офлайн-пакет не нужен — кнопка только для неотправленных записей */}
+              {pendingTotal > 0 && (
+                <button type="button" className="btn-secondary" onClick={() => setShowOfflinePanel(true)}>
+                  <CloudDownload size={16} />
+                  <span>Не отправлено ({pendingTotal})</span>
+                </button>
+              )}
+
+              <button type="button" className="btn-primary" onClick={() => setShowAddModal(true)}>
+                <Plus size={16} /> Дерево
+              </button>
+            </>
+          )}
 
           <button
             type="button"
             className="icon-btn mode-toggle"
             onClick={() => setMode(office ? "field" : "office")}
-            title={office ? "Режим ПК. Переключить на режим телефона (камера, GPS, офлайн)" : "Режим телефона. Переключить на режим ПК (точка на карте, экспорт)"}
-            aria-label={office ? "Переключить на режим телефона" : "Переключить на режим ПК"}
+            title={MODE_TOGGLE[mode].title}
+            aria-label={MODE_TOGGLE[mode].title}
           >
             {office ? <Monitor size={18} /> : <Smartphone size={18} />}
           </button>
@@ -337,17 +331,34 @@ export function App() {
         />
       </main>
 
-      {/* Mobile Floating Action Button (FAB) */}
+      {/* Телефон: нижняя панель под большой палец, «Внести» по центру */}
       {!office && (
-      <button
-        type="button"
-        className="mobile-fab"
-        onClick={() => setShowAddModal(true)}
-        aria-label="Добавить дерево"
-      >
-        <Plus size={20} />
-        <span>Дерево</span>
-      </button>
+        <nav className="tabbar" aria-label="Действия">
+          <button type="button" onClick={() => setShowTasks(true)}>
+            <span className="tabbar-icon">
+              <ClipboardList size={22} />
+              {openItems.length > 0 && <span className="tabbar-badge">{openItems.length}</span>}
+            </span>
+            Задачи
+          </button>
+          <button type="button" className="tabbar-main" onClick={() => setShowAddModal(true)} aria-label="Внести дерево">
+            <span className="tabbar-main-circle">
+              <Camera size={26} />
+            </span>
+            Внести
+          </button>
+          <button type="button" onClick={() => setShowOfflinePanel(true)} aria-label="Без сети">
+            <span className="tabbar-icon">
+              <CloudDownload size={22} />
+              {pendingTotal > 0 ? (
+                <span className="tabbar-badge warn">{pendingTotal}</span>
+              ) : bundleStatus.ready ? (
+                <span className="tabbar-badge ok">✓</span>
+              ) : null}
+            </span>
+            Без сети
+          </button>
+        </nav>
       )}
 
       {/* Toast notifications */}
@@ -382,7 +393,7 @@ export function App() {
           speciesCatalog={speciesCatalog}
           isOnline={isOnline}
           existingTrees={allTrees}
-          mode={mode}
+          office={office}
           onClose={() => setShowAddModal(false)}
           onCreated={async (savedOffline) => {
             setShowAddModal(false);
@@ -402,7 +413,7 @@ export function App() {
       {showTasks && (
         <TasksPanel
           items={openItems}
-          mode={mode}
+          office={office}
           onClose={() => setShowTasks(false)}
           onOpenTree={(tree) => {
             setShowTasks(false);
@@ -419,7 +430,7 @@ export function App() {
           pendingCount={pendingTrees.length}
           pendingTasksCount={pendingOps.length}
           isOnline={isOnline}
-          mode={mode}
+          office={office}
           onClose={() => setShowOfflinePanel(false)}
           onStatusChange={(next) => setBundleStatus(next)}
           onSyncNow={handleSyncNow}

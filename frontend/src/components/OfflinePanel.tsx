@@ -3,7 +3,6 @@ import { CheckCircle2, CloudDownload, Smartphone, Database, HardDrive, Layers, R
 import { downloadOfflineBundle, downloadOfflinePart, getParts, type BundleProgress } from "../offline/bundle";
 import type { OfflineBundleStatus, OfflinePart } from "../types";
 import { useInstallApp } from "../utils/install";
-import type { DeviceMode } from "../device";
 
 interface OfflinePanelProps {
   status: OfflineBundleStatus;
@@ -14,8 +13,8 @@ interface OfflinePanelProps {
   onClose: () => void;
   onStatusChange: (status: OfflineBundleStatus) => void;
   onSyncNow: () => Promise<void>;
-  /** На ПК не предлагаем установку и скачивание — только отправку оставшейся очереди */
-  mode?: DeviceMode;
+  /** ПК: без установки и скачивания — только отправка оставшейся очереди */
+  office?: boolean;
 }
 
 export function OfflinePanel({
@@ -26,9 +25,8 @@ export function OfflinePanel({
   onClose,
   onStatusChange,
   onSyncNow,
-  mode = "field",
+  office = false,
 }: OfflinePanelProps) {
-  const office = mode === "office";
   const [downloading, setDownloading] = useState(false);
   const [syncing, setSyncing] = useState(false);
   const [progress, setProgress] = useState<BundleProgress | null>(null);
@@ -129,6 +127,8 @@ export function OfflinePanel({
             : "Чтобы работать там, где нет связи: установите приложение и до выезда скачайте три части ниже. Новые деревья и задачи без сети сохраняются в телефон и отправятся сами, когда появится интернет."}
         </p>
 
+        {error && <div className="alert-error">{error}</div>}
+
         {!office && (<>
         {/* Install App */}
         <div className="offline-status-card" data-testid="install-card">
@@ -184,8 +184,6 @@ export function OfflinePanel({
           ))}
         </div>
 
-        </>)}
-
         {/* Progress Bar */}
         {progress && (
           <div className="progress-wrap" data-testid="offline-progress">
@@ -199,10 +197,7 @@ export function OfflinePanel({
           </div>
         )}
 
-        {error && <div className="alert-error">{error}</div>}
-
         {/* Download Action */}
-        {!office && (
         <button
           type="button"
           className="btn-primary btn-full"
@@ -212,7 +207,7 @@ export function OfflinePanel({
           <CloudDownload size={18} />
           {downloading ? "Загрузка..." : status.ready ? "Обновить всё" : "Скачать всё сразу"}
         </button>
-        )}
+        </>)}
 
         {/* Pending Sync Section */}
         {pendingCount + pendingTasksCount > 0 && (

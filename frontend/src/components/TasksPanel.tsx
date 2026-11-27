@@ -4,7 +4,6 @@ import type { OpenTaskItem } from "../offline/tasks";
 import { distanceM, isInPilot } from "../pilot";
 import { districtOf } from "../districts";
 import type { TaskType, Tree } from "../types";
-import type { DeviceMode } from "../device";
 
 interface TasksPanelProps {
   items: OpenTaskItem[];
@@ -13,8 +12,8 @@ interface TasksPanelProps {
   onOpenTree: (tree: Tree) => void;
   /** Для тестов: «сейчас» */
   now?: number;
-  /** На ПК нет сортировки «Рядом со мной» — GPS компьютера бесполезен */
-  mode?: DeviceMode;
+  /** ПК: нет сортировки «Рядом со мной» — GPS компьютера бесполезен */
+  office?: boolean;
 }
 
 const TASK_LABELS: Record<TaskType, string> = {
@@ -45,7 +44,7 @@ function formatDistance(m: number): string {
 type SortMode = "oldest" | "nearest";
 type GeoState = { status: "idle" | "locating" | "error"; message?: string } | { status: "ok"; lat: number; lon: number };
 
-export function TasksPanel({ items, onClose, onOpenTree, now = Date.now(), mode = "field" }: TasksPanelProps) {
+export function TasksPanel({ items, onClose, onOpenTree, now = Date.now(), office = false }: TasksPanelProps) {
   const [typeFilter, setTypeFilter] = useState<TaskType | "">("");
   const [pilotOnly, setPilotOnly] = useState(false);
   const [sort, setSort] = useState<SortMode>("oldest");
@@ -137,7 +136,7 @@ export function TasksPanel({ items, onClose, onOpenTree, now = Date.now(), mode 
           >
             Давно ждут
           </button>
-          {mode === "field" && (
+          {!office && (
             <button
               type="button"
               className={`chip ${sort === "nearest" ? "chip-active" : ""}`}

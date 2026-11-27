@@ -13,7 +13,7 @@ import {
 import { addPendingTaskOp } from "../offline/db";
 import { makeClientId } from "../offline/tasks";
 import { compressImage } from "../utils/image";
-import type { CareTask, ConditionType, SpeciesInfo, TaskType, Tree } from "../types";
+import { CONDITION_LABELS, type CareTask, type ConditionType, type SpeciesInfo, type TaskType, type Tree } from "../types";
 import { LocationPicker } from "./LocationPicker";
 import { districtName, districtOf } from "../districts";
 
@@ -36,12 +36,6 @@ const QUEUED_NOTICE = "Сохранено в телефоне — отправи
 
 const NO_SPECIES: SpeciesInfo[] = [];
 const NO_TREES: Tree[] = [];
-
-const CONDITION_LABELS: Record<string, string> = {
-  good: "Хорошее",
-  fair: "Среднее",
-  poor: "Слабое",
-};
 
 const TASK_LABELS: Record<TaskType, string> = {
   watering: "Полив",
