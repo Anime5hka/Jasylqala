@@ -8,24 +8,82 @@
 <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,500;0,600;1,500;1,600&amp;family=Golos+Text:wght@400;500;600&amp;display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&amp;family=IBM+Plex+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
 <style>
-body{margin:0;background:#D9D9D4;color:#111;font-family:system-ui,-apple-system,'Segoe UI',sans-serif}
-.bar{position:sticky;top:0;z-index:10;display:flex;gap:4px;align-items:center;padding:8px 12px;background:#111;color:#fff;overflow-x:auto;white-space:nowrap}
-.bar a{color:#fff;text-decoration:none;padding:10px 12px;border-radius:8px;font-size:15px;font-weight:600}
-.bar a:hover,.bar a:focus-visible{background:#333}
-.bar .back{margin-left:auto;font-weight:400;color:#ccc}
-main{padding:8px 24px 64px;max-width:1100px}
-section{scroll-margin-top:64px}
-h2{margin:40px 0 6px;font-size:28px}
-section>p{margin:0 0 20px;max-width:62ch;line-height:1.45;color:#333}
-.row{display:flex;gap:32px;flex-wrap:wrap}
-.phone{width:390px;height:844px;border-radius:28px;overflow:hidden;box-shadow:0 10px 40px rgba(0,0,0,.25);flex:none}
-.phone button{font-family:inherit;cursor:pointer}
-@media (max-width:600px){main{padding:4px 8px 48px}h2{font-size:22px;margin-top:28px}.row{gap:20px}}
-</style></head><body id="top">
-<nav class="bar" aria-label="Варианты"><a href="#a">A</a><a href="#b">B</a><a href="#c">C</a><a href="#d">D</a><a class="back" href="/">← К карте</a></nav>
-<main>
-<h1 style="margin:24px 0 0;font-size:20px;font-weight:600">Варианты дизайна · макеты, кнопки не работают</h1>
-<section id="a"><h2>A · Полевой</h2><p>Для работы на улице: кнопки от 44 px, нижнее меню под большой палец, светлая контрастная карта. Фильтры — чипы, паспорт выезжает снизу.</p><div class="row"><div class="phone">
+*{box-sizing:border-box}
+body{margin:0;background:#E6E6E1;color:#141414;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+a{color:inherit}
+.top{position:sticky;top:0;z-index:10;display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:10px 20px;background:#FFFFFF;border-bottom:1px solid #CFCFC8}
+.title{font-weight:700;font-size:16px;margin-right:auto;display:flex;flex-direction:column;line-height:1.25}
+.title small{font-weight:400;font-size:12px;color:#5C5C56}
+.seg{display:inline-flex;padding:3px;border-radius:10px;background:#EEEEE9}
+.seg[hidden]{display:none}
+.seg a{display:inline-flex;align-items:center;min-height:36px;padding:0 14px;border-radius:8px;text-decoration:none;font-size:14px;font-weight:600;color:#3C3C37}
+.seg a:hover{background:#E0E0DA}
+.seg a[aria-current="true"]{background:#141414;color:#FFFFFF}
+.back{font-size:14px;color:#5C5C56;text-decoration:none;padding:8px 4px}
+.back:hover{color:#141414}
+.hint{font-size:12px;color:#5C5C56}
+.stage{padding:20px}
+.variant{min-width:0}
+.info h2{margin:0;font-size:19px}
+.info h2 a{text-decoration:none}
+.info h2 a:hover{text-decoration:underline}
+.info p{margin:6px 0 0;font-size:14px;line-height:1.45;color:#3C3C37}
+.info h3{margin:0 0 4px;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:#5C5C56}
+.info ul{margin:0;padding-left:18px;font-size:14px;line-height:1.5}
+.pc{display:grid;gap:14px;margin-top:16px}
+.more{display:inline-block;margin-top:8px;font-size:14px;font-weight:600}
+.frame{margin:0;display:flex;flex-direction:column;align-items:center;gap:8px}
+.frame figcaption{font-size:13px;color:#5C5C56}
+.phone{width:390px;height:844px;border-radius:28px;overflow:hidden;box-shadow:0 8px 30px rgba(0,0,0,.22);flex:none;background:#fff}
+.phone button{font-family:inherit}
+
+body[data-view="all"] .stage{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;align-items:start}
+body[data-view="all"] .info{min-height:var(--info-h,auto);margin-bottom:14px}
+body[data-view="all"] .info p{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+body[data-view="all"] .pc{display:none}
+body[data-view="all"][data-screen="map"] .frame[data-s="passport"],
+body[data-view="all"][data-screen="passport"] .frame[data-s="map"]{display:none}
+body[data-view="all"] .frame figcaption{display:none}
+
+body:not([data-view="all"]) .variant{display:none}
+body[data-view="a"] .variant[data-v="a"],body[data-view="b"] .variant[data-v="b"],
+body[data-view="c"] .variant[data-v="c"],body[data-view="d"] .variant[data-v="d"]{display:flex;gap:40px;align-items:flex-start;justify-content:center}
+body:not([data-view="all"]) .info{width:300px;flex:none;position:sticky;top:90px}
+body:not([data-view="all"]) .info h2{font-size:28px}
+body:not([data-view="all"]) .info p{font-size:15px}
+body:not([data-view="all"]) .more{display:none}
+body:not([data-view="all"]) .screens{display:flex;gap:32px}
+
+@media (max-width:899px){
+  .top{padding:8px 12px}
+  .title{width:100%}
+  .hint{display:none}
+  .stage{padding:12px}
+  body[data-view="all"] .stage{grid-template-columns:minmax(0,1fr);gap:32px}
+  body[data-view="all"] .info p{display:block}
+  body:not([data-view="all"]) .variant[data-v]{flex-direction:column;gap:16px}
+  body:not([data-view="all"]) .info{width:auto;position:static}
+  body:not([data-view="all"]) .screens{flex-direction:column;gap:24px;width:100%}
+}
+</style></head>
+<body data-view="all" data-screen="map">
+<header class="top">
+  <div class="title">Jasylqala · варианты дизайна<small>Макеты: кнопки не нажимаются, данные демонстрационные</small></div>
+  <span class="hint">← → листать</span>
+  <nav class="seg" aria-label="Вариант"><a href="#all-map" data-go="all">Все рядом</a><a href="#a" data-go="a">A</a><a href="#b" data-go="b">B</a><a href="#c" data-go="c">C</a><a href="#d" data-go="d">D</a></nav>
+  <nav class="seg screens-seg" aria-label="Экран"><a href="#all-map" data-scr="map">Карта</a><a href="#all-passport" data-scr="passport">Паспорт</a></nav>
+  <a class="back" href="/">← К приложению</a>
+</header>
+<main class="stage">
+<article class="variant" data-v="a" aria-labelledby="h-a">
+  <div class="info">
+    <h2 id="h-a"><a href="#a">A · Полевой</a></h2>
+    <p>Для работы на улице: светлая контрастная карта, нижнее меню под большой палец, фильтры кнопками-чипами, паспорт выезжает снизу поверх карты.</p>
+    <div class="pc"><div><h3>Плюсы</h3><ul><li>Лучше всех читается на солнце</li><li>Все действия под большим пальцем, кнопки от 44 px</li></ul></div><div><h3>Минусы</h3><ul><li>Самый привычный, «как у всех» вид</li></ul></div></div>
+    <a class="more" href="#a">Открыть крупно →</a>
+  </div>
+  <div class="screens">
+    <figure class="frame" data-s="map"><div class="phone" inert>
 
 <div style="width: 390px; height: 844px; position: relative; overflow: hidden; font-family: 'Onest', system-ui, sans-serif; color: #13201A; background: #EEF0EA">
 
@@ -84,7 +142,8 @@ section>p{margin:0 0 20px;max-width:62ch;line-height:1.45;color:#333}
 </nav>
 
 </div>
-</div><div class="phone">
+</div><figcaption>Карта</figcaption></figure>
+    <figure class="frame" data-s="passport"><div class="phone" inert>
 
 <div style="width: 390px; height: 844px; position: relative; overflow: hidden; font-family: 'Onest', system-ui, sans-serif; color: #13201A; background: #EEF0EA">
 
@@ -103,7 +162,7 @@ section>p{margin:0 0 20px;max-width:62ch;line-height:1.45;color:#333}
 <div style="display: flex; gap: 14px; align-items: flex-start">
 <div style="width: 104px; height: 104px; flex: none; border-radius: 16px; background: repeating-linear-gradient(45deg, #E6EAE2 0 8px, #EEF1EA 8px 16px); display: flex; align-items: center; justify-content: center; font-size: 12px; color: #4A5A50; text-align: center">Фото<br>дерева</div>
 <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px">
-<h1 style="margin: 0; font-size: 26px; font-weight: 700; letter-spacing: -0.01em">Карагач</h1>
+<div role="heading" aria-level="4" style="margin: 0; font-size: 26px; font-weight: 700; letter-spacing: -0.01em">Карагач</div>
 <span style="font-size: 14px; color: #4A5A50"><i>Ulmus pumila</i> · Қарағаш</span>
 <div style="display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px">
 <span style="display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; border-radius: 999px; background: #F7E2DD; color: #8E2B1C; font-size: 13px; font-weight: 600"><span style="width: 8px; height: 8px; border-radius: 50%; background: #C2412D"></span>Слабое</span>
@@ -119,11 +178,11 @@ section>p{margin:0 0 20px;max-width:62ch;line-height:1.45;color:#333}
 <div style="padding: 10px 12px; border-radius: 14px; background: #F4F6F1"><div style="font-size: 12px; color: #4A5A50">Внесено</div><div style="font-size: 19px; font-weight: 700; margin-top: 2px">14.11</div></div>
 </div>
 
-<div style="display: flex; align-items: center; justify-content: space-between; font-size: 14px; color: #4A5A50"><span>43.65320, 51.16050</span><a href="#top" style="font-weight: 600">Переместить точку</a></div>
+<div style="display: flex; align-items: center; justify-content: space-between; font-size: 14px; color: #4A5A50"><span>43.65320, 51.16050</span><a href="#!" style="font-weight: 600">Переместить точку</a></div>
 
 <div style="height: 1px; background: #E3E7DF"></div>
 
-<div style="display: flex; align-items: baseline; justify-content: space-between"><h2 style="margin: 0; font-size: 17px; font-weight: 700">Уход</h2><span style="font-size: 13px; color: #4A5A50">1 открыта</span></div>
+<div style="display: flex; align-items: baseline; justify-content: space-between"><div role="heading" aria-level="5" style="margin: 0; font-size: 17px; font-weight: 700">Уход</div><span style="font-size: 13px; color: #4A5A50">1 открыта</span></div>
 
 <div style="display: flex; align-items: center; gap: 12px; padding: 12px; border: 1px solid #DCE0D4; border-radius: 16px">
 <div style="width: 44px; height: 44px; flex: none; border-radius: 12px; background: #E4EEF2; color: #24576B; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3s6 7 6 11a6 6 0 0 1-12 0c0-4 6-11 6-11z"></path></svg></div>
@@ -143,8 +202,18 @@ section>p{margin:0 0 20px;max-width:62ch;line-height:1.45;color:#333}
 </section>
 
 </div>
-</div></div></section>
-<section id="b"><h2>B · Каспий (тёмная)</h2><p>Карта уходит в фон, деревья светятся, стеклянные панели, данные моноширинным шрифтом. Эффектно на защите, хуже на ярком солнце.</p><div class="row"><div class="phone">
+</div><figcaption>Паспорт</figcaption></figure>
+  </div>
+</article>
+<article class="variant" data-v="b" aria-labelledby="h-b">
+  <div class="info">
+    <h2 id="h-b"><a href="#b">B · Каспий</a></h2>
+    <p>Тёмная тема: карта уходит в фон, деревья светятся. Плавающие полупрозрачные панели, цифры моноширинным шрифтом.</p>
+    <div class="pc"><div><h3>Плюсы</h3><ul><li>Эффектно на защите проекта</li><li>Карта не отвлекает от деревьев</li></ul></div><div><h3>Минусы</h3><ul><li>Хуже видно на ярком солнце</li><li>Нужна тёмная подложка карты и для офлайна</li></ul></div></div>
+    <a class="more" href="#b">Открыть крупно →</a>
+  </div>
+  <div class="screens">
+    <figure class="frame" data-s="map"><div class="phone" inert>
 
 <div style="width: 390px; height: 844px; position: relative; overflow: hidden; font-family: 'Manrope', system-ui, sans-serif; color: #E7F2EF; background: #0E1514">
 
@@ -198,7 +267,8 @@ section>p{margin:0 0 20px;max-width:62ch;line-height:1.45;color:#333}
 </div>
 
 </div>
-</div><div class="phone">
+</div><figcaption>Карта</figcaption></figure>
+    <figure class="frame" data-s="passport"><div class="phone" inert>
 
 <div style="width: 390px; height: 844px; position: relative; overflow: hidden; font-family: 'Manrope', system-ui, sans-serif; color: #E7F2EF; background: #0E1514">
 
@@ -219,7 +289,7 @@ section>p{margin:0 0 20px;max-width:62ch;line-height:1.45;color:#333}
 </div>
 
 <div>
-<div style="display: flex; align-items: center; gap: 8px"><h1 style="margin: 0; font-size: 28px; font-weight: 800; letter-spacing: -0.01em">Карагач</h1><span style="height: 22px; padding: 0 8px; border-radius: 6px; border: 1px solid rgba(231,242,239,.18); font-family: 'JetBrains Mono', monospace; font-size: 11px; line-height: 20px; color: #8FA6A0">ДЕМО</span></div>
+<div style="display: flex; align-items: center; gap: 8px"><div role="heading" aria-level="4" style="margin: 0; font-size: 28px; font-weight: 800; letter-spacing: -0.01em">Карагач</div><span style="height: 22px; padding: 0 8px; border-radius: 6px; border: 1px solid rgba(231,242,239,.18); font-family: 'JetBrains Mono', monospace; font-size: 11px; line-height: 20px; color: #8FA6A0">ДЕМО</span></div>
 <div style="margin-top: 2px; font-size: 14px; color: #8FA6A0"><i>Ulmus pumila</i> · Қарағаш</div>
 </div>
 
@@ -243,8 +313,18 @@ section>p{margin:0 0 20px;max-width:62ch;line-height:1.45;color:#333}
 </section>
 
 </div>
-</div></div></section>
-<section id="c"><h2>C · Гербарий</h2><p>Паспорт как музейная этикетка: латынь крупно, русское и казахское название, штамп состояния. Тёплая бумага, засечки.</p><div class="row"><div class="phone">
+</div><figcaption>Паспорт</figcaption></figure>
+  </div>
+</article>
+<article class="variant" data-v="c" aria-labelledby="h-c">
+  <div class="info">
+    <h2 id="h-c"><a href="#c">C · Гербарий</a></h2>
+    <p>Паспорт как музейная этикетка: крупная латынь, русское и казахское название, штамп состояния. Тёплый фон «под бумагу», шрифт с засечками.</p>
+    <div class="pc"><div><h3>Плюсы</h3><ul><li>Сильнее всех подчёркивает «паспорт дерева» из ТЗ</li><li>Запоминающийся образ</li></ul></div><div><h3>Минусы</h3><ul><li>Засечки хуже для плотных таблиц и экрана ПК</li></ul></div></div>
+    <a class="more" href="#c">Открыть крупно →</a>
+  </div>
+  <div class="screens">
+    <figure class="frame" data-s="map"><div class="phone" inert>
 
 <div style="width: 390px; height: 844px; position: relative; overflow: hidden; font-family: 'Golos Text', system-ui, sans-serif; color: #2B2A24; background: #F3EEE2">
 
@@ -272,12 +352,12 @@ section>p{margin:0 0 20px;max-width:62ch;line-height:1.45;color:#333}
 </div>
 <div style="font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: #6B6453; margin-top: 2px">Реестр зелёного фонда · Актау</div>
 <nav aria-label="Фильтр по виду" style="display: flex; gap: 18px; margin-top: 8px; white-space: nowrap; font-size: 14px">
-<a href="#top" aria-current="page" style="height: 40px; display: inline-flex; align-items: center; color: #2B2A24; font-weight: 600; text-decoration: none; border-bottom: 2px solid #4F5D2F; box-sizing: border-box">Все · 8</a>
-<a href="#top" style="height: 40px; display: inline-flex; align-items: center; color: #6B6453; text-decoration: none">Карагач</a>
-<a href="#top" style="height: 40px; display: inline-flex; align-items: center; color: #6B6453; text-decoration: none">Лох</a>
-<a href="#top" style="height: 40px; display: inline-flex; align-items: center; color: #6B6453; text-decoration: none">Тамариск</a>
-<a href="#top" style="height: 40px; display: inline-flex; align-items: center; color: #6B6453; text-decoration: none">Тополь</a>
-<a href="#top" style="height: 40px; display: inline-flex; align-items: center; color: #6B6453; text-decoration: none">Ясень</a>
+<a href="#!" aria-current="page" style="height: 40px; display: inline-flex; align-items: center; color: #2B2A24; font-weight: 600; text-decoration: none; border-bottom: 2px solid #4F5D2F; box-sizing: border-box">Все · 8</a>
+<a href="#!" style="height: 40px; display: inline-flex; align-items: center; color: #6B6453; text-decoration: none">Карагач</a>
+<a href="#!" style="height: 40px; display: inline-flex; align-items: center; color: #6B6453; text-decoration: none">Лох</a>
+<a href="#!" style="height: 40px; display: inline-flex; align-items: center; color: #6B6453; text-decoration: none">Тамариск</a>
+<a href="#!" style="height: 40px; display: inline-flex; align-items: center; color: #6B6453; text-decoration: none">Тополь</a>
+<a href="#!" style="height: 40px; display: inline-flex; align-items: center; color: #6B6453; text-decoration: none">Ясень</a>
 </nav>
 </header>
 
@@ -303,12 +383,13 @@ section>p{margin:0 0 20px;max-width:62ch;line-height:1.45;color:#333}
 </div>
 
 </div>
-</div><div class="phone">
+</div><figcaption>Карта</figcaption></figure>
+    <figure class="frame" data-s="passport"><div class="phone" inert>
 
 <div style="width: 390px; height: 844px; position: relative; overflow: hidden; font-family: 'Golos Text', system-ui, sans-serif; color: #2B2A24; background: #F3EEE2; display: flex; flex-direction: column">
 
 <header style="display: flex; align-items: center; justify-content: space-between; padding: 8px 10px 8px 6px; border-bottom: 1px solid #D9CFB8">
-<a href="#top" style="height: 44px; padding: 0 10px; display: inline-flex; align-items: center; gap: 6px; color: #2B2A24; text-decoration: none; font-size: 15px; font-weight: 500"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg>Карта</a>
+<a href="#!" style="height: 44px; padding: 0 10px; display: inline-flex; align-items: center; gap: 6px; color: #2B2A24; text-decoration: none; font-size: 15px; font-weight: 500"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg>Карта</a>
 <span style="font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: #6B6453">Паспорт дерева</span>
 </header>
 
@@ -320,7 +401,7 @@ section>p{margin:0 0 20px;max-width:62ch;line-height:1.45;color:#333}
 <figcaption style="font-family: 'Lora', serif; font-style: italic; font-size: 12px; color: #6B6453; margin-top: 4px">снято 14 ноября 2026</figcaption>
 </figure>
 <div style="flex: 1; min-width: 0; display: flex; flex-direction: column">
-<h1 style="margin: 0; font-family: 'Lora', serif; font-style: italic; font-weight: 600; font-size: 30px; line-height: 1.05">Ulmus pumila</h1>
+<div role="heading" aria-level="4" style="margin: 0; font-family: 'Lora', serif; font-style: italic; font-weight: 600; font-size: 30px; line-height: 1.05">Ulmus pumila</div>
 <div style="font-size: 16px; font-weight: 600; margin-top: 8px">Карагач</div>
 <div style="font-size: 14px; color: #6B6453">Қарағаш · вяз приземистый</div>
 <div style="margin-top: auto; align-self: flex-start; transform: rotate(-4deg); border: 2px solid #B5552D; color: #B5552D; padding: 4px 10px; font-size: 13px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase">слабое</div>
@@ -335,7 +416,7 @@ section>p{margin:0 0 20px;max-width:62ch;line-height:1.45;color:#333}
 <dt style="padding: 9px 0; font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: #6B6453">Запись</dt><dd style="margin: 0; padding: 9px 0; font-family: 'Lora', serif; font-size: 16px; text-align: right; font-style: italic; color: #6B6453">демонстрационная</dd>
 </dl>
 
-<h2 style="margin: 4px 0 0; font-family: 'Lora', serif; font-style: italic; font-weight: 600; font-size: 19px">Журнал ухода</h2>
+<div role="heading" aria-level="5" style="margin: 4px 0 0; font-family: 'Lora', serif; font-style: italic; font-weight: 600; font-size: 19px">Журнал ухода</div>
 <ol style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 0; border-left: 1px solid #BFB399; margin-left: 5px">
 <li style="position: relative; padding: 0 0 12px 16px"><span style="position: absolute; left: -6px; top: 5px; width: 11px; height: 11px; border-radius: 50%; background: #F3EEE2; border: 2px solid #B5552D; box-sizing: border-box"></span>
 <div style="display: flex; align-items: center; gap: 10px"><div style="flex: 1"><div style="font-size: 15px; font-weight: 600">Полив</div><div style="font-size: 13px; color: #6B6453">20 ноября · открыта</div></div><button type="button" style="height: 44px; padding: 0 14px; border-radius: 6px; border: 1.5px solid #2B2A24; background: #FBF8F0; color: #2B2A24; font-size: 14px; font-weight: 600">Закрыть</button></div>
@@ -352,8 +433,18 @@ section>p{margin:0 0 20px;max-width:62ch;line-height:1.45;color:#333}
 </div>
 
 </div>
-</div></div></section>
-<section id="d"><h2>D · Сетка</h2><p>Строгая сетка, сводка сверху, состояние кодируется формой (● ○ ◆), а не только цветом — видно при дальтонизме и в ч/б.</p><div class="row"><div class="phone">
+</div><figcaption>Паспорт</figcaption></figure>
+  </div>
+</article>
+<article class="variant" data-v="d" aria-labelledby="h-d">
+  <div class="info">
+    <h2 id="h-d"><a href="#d">D · Сетка</a></h2>
+    <p>Строгая сетка, сводка из четырёх цифр сверху, данные моноширинным шрифтом. Состояние показано формой значка (● ○ ◆), а не только цветом.</p>
+    <div class="pc"><div><h3>Плюсы</h3><ul><li>Различимо при дальтонизме и в ч/б печати</li><li>Больше всего данных на экране</li></ul></div><div><h3>Минусы</h3><ul><li>Самый суровый на вид</li></ul></div></div>
+    <a class="more" href="#d">Открыть крупно →</a>
+  </div>
+  <div class="screens">
+    <figure class="frame" data-s="map"><div class="phone" inert>
 
 <div style="width: 390px; height: 844px; position: relative; overflow: hidden; font-family: 'IBM Plex Sans', system-ui, sans-serif; color: #111111; background: #FFFFFF">
 
@@ -410,19 +501,20 @@ section>p{margin:0 0 20px;max-width:62ch;line-height:1.45;color:#333}
 </nav>
 
 </div>
-</div><div class="phone">
+</div><figcaption>Карта</figcaption></figure>
+    <figure class="frame" data-s="passport"><div class="phone" inert>
 
 <div style="width: 390px; height: 844px; position: relative; overflow: hidden; font-family: 'IBM Plex Sans', system-ui, sans-serif; color: #111111; background: #FFFFFF; display: flex; flex-direction: column">
 
 <header style="height: 48px; display: flex; align-items: stretch; justify-content: space-between; border-bottom: 1px solid #111111; font-family: 'IBM Plex Mono', monospace; font-size: 13px">
-<a href="#top" style="display: inline-flex; align-items: center; gap: 6px; padding: 0 14px; color: #111111; text-decoration: none; border-right: 1px solid #111111; letter-spacing: 0.06em"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg>КАРТА</a>
+<a href="#!" style="display: inline-flex; align-items: center; gap: 6px; padding: 0 14px; color: #111111; text-decoration: none; border-right: 1px solid #111111; letter-spacing: 0.06em"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg>КАРТА</a>
 <span style="display: inline-flex; align-items: center; padding: 0 14px; color: #555555">ID 0007 · ДЕМО</span>
 </header>
 
 <div style="height: 188px; flex: none; border-bottom: 1px solid #111111; background: repeating-linear-gradient(45deg, #F1F1EE 0 6px, #FFFFFF 6px 12px); display: flex; align-items: center; justify-content: center; font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #555555">ФОТО 1600×1200</div>
 
 <div style="padding: 14px 14px 12px; border-bottom: 1px solid #111111">
-<h1 style="margin: 0; font-size: 30px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.1">Карагач</h1>
+<div role="heading" aria-level="4" style="margin: 0; font-size: 30px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.1">Карагач</div>
 <div style="font-size: 14px; color: #555555; margin-top: 4px"><i>Ulmus pumila</i> · Қарағаш</div>
 </div>
 
@@ -447,11 +539,55 @@ section>p{margin:0 0 20px;max-width:62ch;line-height:1.45;color:#333}
 </div>
 
 </div>
-</div></div></section>
+</div><figcaption>Паспорт</figcaption></figure>
+  </div>
+</article>
 </main>
 <script>
-// Телефон уже 390 px — масштабируем макеты под ширину экрана
-function fit(){var z=Math.min(1,(document.documentElement.clientWidth-16)/390);document.querySelectorAll('.phone').forEach(function(p){p.style.zoom=z});}
-fit();addEventListener('resize',fit);
+(function(){
+  var body=document.body, top=document.querySelector('.top'), ids=['a','b','c','d'], root=document.documentElement;
+  var INFO_W=300, GAP_INFO=40, GAP_SCR=32, PAD=40;
+  function state(){
+    var h=location.hash.slice(1);
+    if(ids.indexOf(h)>=0) return {view:h, screen:body.dataset.screen||'map'};
+    return {view:'all', screen:h==='all-passport'?'passport':'map'};
+  }
+  function fit(){
+    var desktop=innerWidth>=900, view=body.dataset.view, topH=top.offsetHeight, ih=0;
+    root.style.setProperty('--info-h','auto');
+    if(view==='all' && desktop){
+      document.querySelectorAll('.info').forEach(function(i){ih=Math.max(ih,i.offsetHeight)});
+      root.style.setProperty('--info-h',ih+'px');
+    }
+    document.querySelectorAll('.variant').forEach(function(v){
+      if(getComputedStyle(v).display==='none') return;
+      var w,h;
+      if(view==='all'){ w=v.clientWidth; h=desktop?innerHeight-topH-ih-14-PAD:Infinity; }
+      else { w=desktop?(v.clientWidth-INFO_W-GAP_INFO-GAP_SCR)/2:v.clientWidth; h=desktop?innerHeight-topH-PAD-30:Infinity; }
+      var z=Math.max(0.45,Math.min(1,w/390,h/844));
+      v.querySelectorAll('.phone').forEach(function(p){p.style.zoom=z});
+    });
+  }
+  function go(view,screen){ location.hash=view==='all'?'all-'+screen:view; }
+  function apply(){
+    var s=state();
+    body.dataset.view=s.view; body.dataset.screen=s.screen;
+    document.querySelectorAll('[data-go]').forEach(function(a){a.setAttribute('aria-current',String(a.dataset.go===s.view))});
+    document.querySelectorAll('[data-scr]').forEach(function(a){a.setAttribute('aria-current',String(a.dataset.scr===s.screen))});
+    document.querySelector('.screens-seg').hidden=s.view!=='all';
+    document.querySelector('[data-go="all"]').href='#all-'+s.screen;
+    fit(); scrollTo(0,0);
+  }
+  addEventListener('hashchange',apply);
+  addEventListener('resize',fit);
+  addEventListener('keydown',function(e){
+    if(e.altKey||e.ctrlKey||e.metaKey||e.shiftKey) return;
+    var order=['all'].concat(ids), i=order.indexOf(body.dataset.view), n=order.length;
+    if(e.key==='ArrowRight') go(order[(i+1)%n],body.dataset.screen);
+    else if(e.key==='ArrowLeft') go(order[(i+n-1)%n],body.dataset.screen);
+  });
+  if(document.fonts&&document.fonts.ready) document.fonts.ready.then(fit);
+  apply();
+})();
 </script>
 </body></html>
