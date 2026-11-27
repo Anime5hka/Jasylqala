@@ -39,7 +39,9 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ["**/*.{js,css,html,svg,json,png,woff2}"],
-        // Страница сравнения макетов — отдельный HTML, не подменять её приложением
+        // Страница сравнения макетов — отдельный HTML: не кешировать (иначе показывается старая версия)
+        // и не подменять её приложением
+        globIgnores: ["designs.html"],
         navigateFallbackDenylist: [/^\/designs/],
         runtimeCaching: [
           {

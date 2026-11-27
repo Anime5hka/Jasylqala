@@ -124,6 +124,8 @@ kbd{font:inherit;font-size:11px;padding:1px 6px;border:1px solid #CBD0C8;border-
   function href(o){ var x={mode:st.mode,c:st.c,s:st.s,scr:st.scr}; for(var k in o) x[k]=o[k]; return '#mode='+x.mode+'&c='+x.c+'&s='+x.s+'&scr='+x.scr; }
   function go(o){ location.hash = href(o).slice(1); }
   function read(){
+    // старые ссылки (#all-desk, #all-phone, #q …) ведут на объединённую концепцию
+    if(!/mode=/.test(location.hash) && location.hash.length>1){ history.replaceState(null,'',location.pathname); }
     var p = new URLSearchParams(location.hash.slice(1));
     st.mode = ['concepts','styles','pair'].indexOf(p.get('mode'))>=0 ? p.get('mode') : 'pair';
     st.c = byId(C, p.get('c')).id; st.s = byId(S, p.get('s')).id;
